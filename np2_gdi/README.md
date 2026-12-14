@@ -52,3 +52,12 @@ for the core and Windows parts, and Yui asks to be told first of commercial bina
 redistribution. np2_gdi states no licence for spaztron64's changes; this port treats them
 as freely redistributable, as upstream publishes its own builds. None of NONAKA Kimihiro's
 BSD-noticed files (`i386c`, `x11`) are in this build. The scripts here are MIT.
+
+## ARM64 (Windows XP on ARM64, PiXPSP1)
+
+`arm64/build.sh /path/to/np2_gdi` builds `obj-arm64/np2.exe` with PiXPSP1's `tools/apps64` kit, after
+`patches/np2_gdi-arm64.diff` (`git -C np2_gdi apply`): the 64-bit fixes the other builds did not need.
+`INTPTR` is pointer-sized on `_WIN64` (the CD image of `sxsicd.c` was kept in a `long`), so are the
+messages of the COM devices (their flags are pointers), the state file's function-pointer swap and EGC
+buffer offsets, the waveOut callback and its buffer headers, and `GetWindowLongPtr` for the instance
+handle. Built, not run.

@@ -1,0 +1,240 @@
+diff --git a/common/lstarray.c b/common/lstarray.c
+index c941128..78eee93 100644
+--- a/common/lstarray.c
++++ b/common/lstarray.c
+@@ -114,7 +114,7 @@ UINT listarray_getpos(LISTARRAY laHandle, void *vpItem) {
+ 	while(laHandle) {
+ 		UINT8 *p = (UINT8 *)(laHandle + 1);
+ 		for (i=0; i<laHandle->items; i++) {
+-			if ((long)p == (long)vpItem) {
++			if ((void *)p == vpItem) {
+ 				return(pos + i);
+ 			}
+ 			p += laHandle->listsize;
+diff --git a/generic/cmjasts.c b/generic/cmjasts.c
+index 772ce0c..2de41de 100644
+--- a/generic/cmjasts.c
++++ b/generic/cmjasts.c
+@@ -61,7 +61,7 @@ static UINT8 jsgetstat(COMMNG self) {
+ 	return(0);
+ }
+ 
+-static long jsmsg(COMMNG self, UINT msg, long param) {
++static INTPTR jsmsg(COMMNG self, UINT msg, INTPTR param) {
+ 
+ 	(void)self;
+ 	(void)msg;
+diff --git a/generic/cmver.c b/generic/cmver.c
+index 598d043..dbe860a 100644
+--- a/generic/cmver.c
++++ b/generic/cmver.c
+@@ -320,7 +320,7 @@ static UINT8 midigetstat(COMMNG self) {
+ 	return(0x00);
+ }
+ 
+-static long midimsg(COMMNG self, UINT msg, long param) {
++static INTPTR midimsg(COMMNG self, UINT msg, INTPTR param) {
+ 
+ 	CMMIDI	midi;
+ 	COMFLAG	flag;
+@@ -351,7 +351,7 @@ static long midimsg(COMMNG self, UINT msg, long param) {
+ 				flag->ver = 0;
+ 				flag->param = 0;
+ 				CopyMemory(flag + 1, midi->mch, sizeof(midi->mch));
+-				return((long)flag);
++				return((INTPTR)flag);
+ 			}
+ 			break;
+ 	}
+diff --git a/statsave.c b/statsave.c
+index af91ef3..ea9ca69 100644
+--- a/statsave.c
++++ b/statsave.c
+@@ -341,8 +341,8 @@ static BRESULT proc2num(void *func, const PROCTBL *tbl, int size) {
+ 	int		i;
+ 
+ 	for (i=0; i<size; i++) {
+-		if (*(long *)func == (long)tbl->proc) {
+-			*(long *)func = (long)tbl->id;
++		if (*(INTPTR *)func == (INTPTR)tbl->proc) {
++			*(INTPTR *)func = (INTPTR)tbl->id;
+ 			return(SUCCESS);
+ 		}
+ 		tbl++;
+@@ -355,8 +355,8 @@ static BRESULT num2proc(void *func, const PROCTBL *tbl, int size) {
+ 	int		i;
+ 
+ 	for (i=0; i<size; i++) {
+-		if (*(long *)func == (long)tbl->id) {
+-			*(long *)func = (long)tbl->proc;
++		if (*(INTPTR *)func == (INTPTR)tbl->id) {
++			*(INTPTR *)func = (INTPTR)tbl->proc;
+ 			return(SUCCESS);
+ 		}
+ 		tbl++;
+@@ -547,8 +547,8 @@ static int flagsave_egc(STFLAGH sfh, const SFENTRY *tbl) {
+ 	_EGC	egcbak;
+ 
+ 	egcbak = egc;
+-	egcbak.inptr -= (long)egc.buf;
+-	egcbak.outptr -= (long)egc.buf;
++	egcbak.inptr -= (INTPTR)egc.buf;
++	egcbak.outptr -= (INTPTR)egc.buf;
+ 	(void)tbl;
+ 	return(statflag_write(sfh, &egcbak, sizeof(egcbak)));
+ }
+@@ -558,8 +558,8 @@ static int flagload_egc(STFLAGH sfh, const SFENTRY *tbl) {
+ 	int		ret;
+ 
+ 	ret = statflag_read(sfh, &egc, sizeof(egc));
+-	egc.inptr += (long)egc.buf;
+-	egc.outptr += (long)egc.buf;
++	egc.inptr += (INTPTR)egc.buf;
++	egc.outptr += (INTPTR)egc.buf;
+ 	(void)tbl;
+ 	return(ret);
+ }
+@@ -1223,7 +1223,7 @@ static int flagload_com(STFLAGH sfh, const SFENTRY *tbl) {
+ 			break;
+ 	}
+ 	if (cm) {
+-		cm->msg(cm, COMMSG_SETFLAG, (long)flag);
++		cm->msg(cm, COMMSG_SETFLAG, (INTPTR)flag);
+ 	}
+ 
+ flcom_err2:
+diff --git a/win9xc/commng.cpp b/win9xc/commng.cpp
+index 5f04438..591dfb8 100644
+--- a/win9xc/commng.cpp
++++ b/win9xc/commng.cpp
+@@ -27,7 +27,7 @@ static UINT8 ncgetstat(COMMNG self) {
+ 	return(0xf0);
+ }
+ 
+-static long ncmsg(COMMNG self, UINT msg, long param) {
++static INTPTR ncmsg(COMMNG self, UINT msg, INTPTR param) {
+ 
+ 	(void)self;
+ 	(void)msg;
+diff --git a/win9xc/commng.h b/win9xc/commng.h
+index 585a0a4..42bd664 100644
+--- a/win9xc/commng.h
++++ b/win9xc/commng.h
+@@ -32,7 +32,7 @@ struct _commng {
+ 	UINT	(*read)(COMMNG self, UINT8 *data);
+ 	UINT	(*write)(COMMNG self, UINT8 data);
+ 	UINT8	(*getstat)(COMMNG self);
+-	long	(*msg)(COMMNG self, UINT msg, long param);
++	INTPTR	(*msg)(COMMNG self, UINT msg, INTPTR param);
+ 	void	(*release)(COMMNG self);
+ };
+ 
+diff --git a/win9xc/compiler.h b/win9xc/compiler.h
+index 7cea0d0..d35446f 100644
+--- a/win9xc/compiler.h
++++ b/win9xc/compiler.h
+@@ -14,6 +14,11 @@
+ #define	OSLANG_UCS2
+ #endif
+ #define	OSLINEBREAK_CRLF
++
++// pointer-sized integers: 64-bit on 64-bit Windows (XP on ARM64; common.h has long)
++#ifdef _WIN64
++#define	INTPTR		INT_PTR
++#endif
+ 
+ #ifndef __GNUC__
+ typedef	signed int			SINT;
+diff --git a/win9xc/dialog/d_disk.cpp b/win9xc/dialog/d_disk.cpp
+index 0283c7c..897f9b9 100644
+--- a/win9xc/dialog/d_disk.cpp
++++ b/win9xc/dialog/d_disk.cpp
+@@ -322,7 +322,7 @@ const TCHAR		*ext;
+ 		return;
+ 	}
+ 	#ifdef _WIN64
+-	hinst = (HINSTANCE)GetWindowLong(hWnd, GWLP_HINSTANCE);
++	hinst = (HINSTANCE)GetWindowLongPtr(hWnd, GWLP_HINSTANCE);
+ 	#else
+ 	hinst = (HINSTANCE)GetWindowLong(hWnd, GWL_HINSTANCE);
+ 	#endif
+diff --git a/win9xc/dialog/d_screen.cpp b/win9xc/dialog/d_screen.cpp
+index e93f129..a21d178 100644
+--- a/win9xc/dialog/d_screen.cpp
++++ b/win9xc/dialog/d_screen.cpp
+@@ -259,7 +259,7 @@ void dialog_scropt(HWND hWnd) {
+ 	HPROPSHEETPAGE	hpsp[3];
+ 	
+ 	#ifdef _WIN64
+-	hinst = (HINSTANCE)GetWindowLong(hWnd, GWLP_HINSTANCE);
++	hinst = (HINSTANCE)GetWindowLongPtr(hWnd, GWLP_HINSTANCE);
+ 	#else
+ 	hinst = (HINSTANCE)GetWindowLong(hWnd, GWL_HINSTANCE);
+ 	#endif
+diff --git a/win9xc/dialog/d_sound.cpp b/win9xc/dialog/d_sound.cpp
+index a1e00fd..79bfe8f 100644
+--- a/win9xc/dialog/d_sound.cpp
++++ b/win9xc/dialog/d_sound.cpp
+@@ -934,7 +934,7 @@ void dialog_sndopt(HWND hWnd) {
+ 	HPROPSHEETPAGE	hpsp[6];										// ver0.29
+ 
+ 	#ifdef _WIN64
+-	hinst = (HINSTANCE)GetWindowLong(hWnd, GWLP_HINSTANCE);
++	hinst = (HINSTANCE)GetWindowLongPtr(hWnd, GWLP_HINSTANCE);
+ 	#else
+ 	hinst = (HINSTANCE)GetWindowLong(hWnd, GWL_HINSTANCE);
+ 	#endif
+diff --git a/win9xc/np2.cpp b/win9xc/np2.cpp
+index 7dc5ec8..d17fc37 100644
+--- a/win9xc/np2.cpp
++++ b/win9xc/np2.cpp
+@@ -659,7 +659,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+ 			    HDC                 hmdc;
+ 				HBRUSH          hbrush;
+ 				#ifdef _WIN64
+-			    hinst = (HINSTANCE)GetWindowLong(hWnd, GWLP_HINSTANCE);
++			    hinst = (HINSTANCE)GetWindowLongPtr(hWnd, GWLP_HINSTANCE);
+ 				#else
+ 				hinst = (HINSTANCE)GetWindowLong(hWnd, GWL_HINSTANCE);
+ 				#endif
+diff --git a/win9xc/soundmng.cpp b/win9xc/soundmng.cpp
+index a07b9bb..f4c09a6 100644
+--- a/win9xc/soundmng.cpp
++++ b/win9xc/soundmng.cpp
+@@ -1,5 +1,12 @@
+ #include	"compiler.h"
+ #include	<mmsystem.h>
++
++// the parameters of a waveOut callback: pointer-sized on 64-bit Windows (XP on ARM64)
++#ifdef _WIN64
++typedef DWORD_PTR WOPARAM;
++#else
++typedef DWORD WOPARAM;
++#endif
+ #include	"parts.h"
+ #include	"np2.h"
+ #include	"soundmng.h"
+@@ -70,8 +77,8 @@ const SINT32	*pcm;
+ 	}
+ }
+ #else
+-static void CALLBACK hwavecb(HWAVEOUT hwo, UINT uMsg,
+-						DWORD dwInstance, DWORD dwParam1, DWORD dwParam2) {
++static void CALLBACK hwavecb(HWAVEOUT hwo, UINT uMsg,
++						WOPARAM dwInstance, WOPARAM dwParam1, WOPARAM dwParam2) {
+ 
+ 	short		*dst;
+ const SINT32	*pcm;
+@@ -167,10 +174,10 @@ UINT soundmng_create(UINT rate, UINT ms) {
+ 		wfex.nBlockAlign = wfex.nChannels * (wfex.wBitsPerSample / 8);
+ 		wfex.nAvgBytesPerSec = wfex.nSamplesPerSec * wfex.nBlockAlign;
+ #if defined(WAVEMNG_CBMAIN)
+-		if (waveOutOpen(&w_ctrl.hwave, num, &wfex, (DWORD)hWndMain, 0,
++		if (waveOutOpen(&w_ctrl.hwave, num, &wfex, (WOPARAM)hWndMain, 0,
+ 										CALLBACK_WINDOW) == MMSYSERR_NOERROR)
+ #else
+-		if (waveOutOpen(&w_ctrl.hwave, num, &wfex, (DWORD)hwavecb, 0,
++		if (waveOutOpen(&w_ctrl.hwave, num, &wfex, (WOPARAM)hwavecb, 0,
+ 									CALLBACK_FUNCTION) == MMSYSERR_NOERROR)
+ #endif
+ 		{
