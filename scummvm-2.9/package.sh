@@ -76,11 +76,21 @@ EOF
 crlf "$tmp/readme" "$d/README-PORT.TXT"
 (cd "$tmp" && rm -f "$out/$v-arm.zip" && zip -qrX "$out/$v-arm.zip" "$v-arm")
 
+# ARM64 (Windows XP on ARM64, PiXPSP1): when arm64/build.sh's build is there, scummvm-2.9.1-xp-arm64.zip, the
+# same files with its scummvm.exe and README
+if [ -f "$src/obj-arm64/scummvm.exe" ]; then
+    a=$tmp/scummvm-2.9.1-xp-arm64
+    cp -R "$d" "$a"; cp "$src/obj-arm64/scummvm.exe" "$a/scummvm.exe"
+    perl -0pe 's/for Windows NT 4.0 on ARM \(PINT\)/for Windows XP on ARM64 (PiXPSP1)/; s/by\nscummvm-2.9\/ in/by\nscummvm-2.9\/ (arm64\/build.sh) in/; s/\nTested on PINT 4.0 in QEMU.*?nobody has listened to the sound.\n/\nThis build: ARM64, Microsoft C for ARM64 with the tools\/apps64 kit of PiXPSP1 (XP\x27s own\nmsvcrt.dll). Built, not yet run.\n/s' "$tmp/readme" > "$tmp/readme64"
+    crlf "$tmp/readme64" "$a/README-PORT.TXT"
+    (cd "$tmp" && rm -f "$out/scummvm-2.9.1-xp-arm64.zip" && zip -qrX "$out/scummvm-2.9.1-xp-arm64.zip" "scummvm-2.9.1-xp-arm64")
+fi
+
 s=$tmp/$v-src
 mkdir -p "$s/scummvm-2.9.1"
 # ScummVM as released: the source without the patch, the build or its git folder, nor the
 # engine data lists create_project writes into dists.
-(cd "$src" && tar -c --exclude=./obj-arm --exclude=./.git \
+(cd "$src" && tar -c --exclude=./obj-arm --exclude=./obj-arm64 --exclude=./.git \
     --exclude='./dists/scummvm_rc_engine_data*.rh' .) | tar -x -C "$s/scummvm-2.9.1"
 (cd "$s/scummvm-2.9.1" && patch -R -p1 --binary -s < "$here/patches/scummvm-2.9.1-nt4.diff")
 mkdir -p "$s/SDL-1.2.15"
@@ -103,4 +113,4 @@ More in nt4ports/scummvm-2.9/README.md.
 EOF
 crlf "$tmp/building" "$s/BUILDING.TXT"
 (cd "$tmp" && rm -f "$out/$v-src.zip" && zip -qrX "$out/$v-src.zip" "$v-src")
-ls -l "$out"/$v-*.zip
+ls -l "$out"/$v-*.zip "$out"/scummvm-2.9.1-xp-arm64.zip 2>/dev/null || true

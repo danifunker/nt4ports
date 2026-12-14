@@ -28,7 +28,20 @@ for cpu in alpha mips ppc arm; do
     rm -f "$dist/filezilla-2.2.32-nt4-$cpu.zip"
     (cd "$tmp" && zip -qr -9 "$dist/filezilla-2.2.32-nt4-$cpu.zip" "filezilla-2.2.32-nt4-$cpu")
 done
+# ARM64 (Windows XP on ARM64, PiXPSP1): when build-arm64.sh's build is in OUTROOT/arm64,
+# filezilla-2.2.32-xp-arm64.zip
+if [ -f "$root/arm64/FileZilla.exe" ]; then
+    d=$tmp/filezilla-2.2.32-xp-arm64
+    mkdir -p "$d"
+    cp "$root/arm64/FileZilla.exe" "$root/arm64/FzSFtp.exe" "$d/"
+    crlf "$root/arm64/FileZilla.map" "$d/FileZilla.map"
+    crlf "$fz/LICENSE" "$d/LICENSE.TXT"
+    crlf "$fz/zlib/LICENSE" "$d/ZLIB.TXT"
+    crlf "$here/README-PORT-ARM64.TXT" "$d/README-PORT.TXT"
+    rm -f "$dist/filezilla-2.2.32-xp-arm64.zip"
+    (cd "$tmp" && zip -qr -9 "$dist/filezilla-2.2.32-xp-arm64.zip" "filezilla-2.2.32-xp-arm64")
+fi
 rm -f "$dist/filezilla-2.2.32-nt4-src.zip"
 (cd "$fz" && git archive --format=zip --prefix=filezilla-2.2.32-nt4-src/ -o "$dist/filezilla-2.2.32-nt4-src.zip" HEAD .)
-(cd "$dist" && sha256sum filezilla-2.2.32-nt4-*.zip > SHA256SUMS.txt)
+(cd "$dist" && sha256sum filezilla-2.2.32-nt4-*.zip $(ls filezilla-2.2.32-xp-arm64.zip 2>/dev/null) > SHA256SUMS.txt)
 ls -l "$dist"
