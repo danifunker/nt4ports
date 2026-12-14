@@ -80,7 +80,7 @@ void CStatusView::Dump(CDumpContext& dc) const
 }
 #endif //_DEBUG
 
-DWORD __stdcall RichEditStreamInCallback(DWORD dwCookie, LPBYTE pbBuff, LONG cb, LONG *pcb)
+DWORD __stdcall RichEditStreamInCallback(DWORD_PTR dwCookie, LPBYTE pbBuff, LONG cb, LONG *pcb)
 {
 	int *pos = (int *)dwCookie;
 	char *pBuffer = ((char *)dwCookie) + 4;

@@ -2700,7 +2700,7 @@ void CMainFrame::OnUpdateCopytositemanager(CCmdUI* pCmdUI)
 void CMainFrame::OnUpdateFileConnecttodefaultsite(CCmdUI* pCmdUI)
 {
 	t_SiteManagerItem *site=CSiteManager::GetDefaultSite();
-	pCmdUI->Enable((BOOL)site);
+	pCmdUI->Enable(site != NULL);
 	if (site)
 		delete site;
 }
@@ -3077,7 +3077,7 @@ void CMainFrame::OnHelpmenuSearch()
 		#endif
 
 		if (pHtmlHelp)
-			pHtmlHelp(m_hWnd, AfxGetApp()->m_pszHelpFilePath, HH_DISPLAY_SEARCH, (DWORD)&q);
+			pHtmlHelp(m_hWnd, AfxGetApp()->m_pszHelpFilePath, HH_DISPLAY_SEARCH, (DWORD_PTR)&q);
 	}
 }
 

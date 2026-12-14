@@ -7,6 +7,12 @@
 #ifndef AF_INET6
 #define AF_INET6 23
 #endif
+/* (a 64-bit Windows, XP on ARM64 and later, has them all in its ws2tcpip.h. There only in6addr_any, which it
+   declares and whose definition the import libraries of XP may not have, is FileZilla's own.) */
+#if defined(_WIN64)
+static const struct in6_addr fz_in6addr_any = IN6ADDR_ANY_INIT;
+#define in6addr_any fz_in6addr_any
+#else
 struct fz_in6_addr { union { u_char Byte[16]; u_short Word[8]; } u; };
 struct fz_sockaddr_in6 {
 	short sin6_family;
@@ -28,4 +34,5 @@ struct fz_addrinfo {
 #define SOCKADDR_IN6 struct fz_sockaddr_in6
 #define addrinfo fz_addrinfo
 static const struct fz_in6_addr in6addr_any = { { { 0 } } };
+#endif
 #endif

@@ -128,7 +128,8 @@ void *__imp__TrackMouseEvent = (void *)fz_TrackMouseEvent;
 void *__imp_ImageList_DrawIndirect = (void *)fz_ImageList_DrawIndirect;
 
 /* An interface of Internet Explorer 4's shell, which FileZilla asks for and NT 4.0's
-   shell doesn't have: not in the NT 4.0 SDK's uuid.lib. Visual C++ 6.0's has it. */
-#ifndef _M_ALPHA
+   shell doesn't have: not in the NT 4.0 SDK's uuid.lib. Visual C++ 6.0's has it, and so has XP's shell32.lib
+   (64-bit Windows, XP on ARM64). */
+#if !defined(_M_ALPHA) && !defined(_WIN64)
 const GUID IID_IShellIconOverlay = { 0x7d688a70, 0xc613, 0x11d0, { 0x99, 0x9b, 0x00, 0xc0, 0x4f, 0xd6, 0x55, 0xe1 } };
 #endif

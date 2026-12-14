@@ -27,6 +27,10 @@ COMMON += -D_ALPHA_
 # Visual C++ 6.0 for Alpha has the 64-bit integer functions in its library but leaves
 # _INTEGRAL_MAX_BITS undefined, which hides them in stdlib.h.
 COMMON += -D_INTEGRAL_MAX_BITS=64
+else ifeq ($(CPU),arm64)
+# ARM64 (Windows XP on ARM64, PiXPSP1): XP's own MFC, mfc42.dll, whole (OLE controls and DHTML too), and
+# the STL of nt4/stl
+COMMON += -I$(N)/stl -D_AFXDLL -D_AFX_NOFORCE_LIBS
 else
 COMMON += -I$(N)/stl -D_AFX_NO_OCC_SUPPORT -D_AFX_NO_DHTML_SUPPORT
 endif
@@ -44,8 +48,20 @@ COMMON += -D_ARM_ -FI$(N)/mfc/arm-ie4.h -Zc:forScope- -Zc:wchar_t- -wd4430 -GS- 
           -Zc:sizedDealloc- -Zc:threadSafeInit- -Zc:tlsGuards- -Zc:twoPhase-
 EH := -EHsc
 endif
+ifeq ($(CPU),arm64)
+# Microsoft C 19 for ARM64 with the kit of PiXPSP1 (tools/apps64), as XP's own build compiles MFC: wchar_t as
+# unsigned short, the scope of a for of 1998
+COMMON += -Zc:forScope- -Zc:wchar_t- -wd4430 -GR- -Zc:twoPhase-
+# and XP's versions of the system, the shell and comctl32 (Windows 2000's tray balloons and the rest)
+COMMON := $(patsubst -D_WIN32_WINNT=0x0400,-D_WIN32_WINNT=0x0501,$(patsubst -DWINVER=0x0400,-DWINVER=0x0501,$(patsubst -D_WIN32_IE=0x0400,-D_WIN32_IE=0x0600,$(COMMON))))
+EH := -EHsc
+endif
 COPT   ?= -O1
+ifeq ($(CPU),arm64)
+CFLAGS := $(COMMON) $(COPT) -MD
+else
 CFLAGS := $(COMMON) $(COPT) -MT
+endif
 CXXFLAGS := $(CFLAGS) $(EH) -DFILEZILLA -D_MBCS -I$(S) -I$(S)/misc -I$(Z)
 
 ZOBJ := adler32 compress crc32 deflate infback inffast inflate inftrees trees uncompr zutil
@@ -98,6 +114,13 @@ ifeq ($(CPU),arm)
 LDFLAGS += -nodefaultlib
 LIBS += oldnames.lib
 SFLIBS += oldnames.lib
+endif
+# ARM64: mfc42.dll and msvcrt.dll in place of the static libraries
+ifeq ($(CPU),arm64)
+LIBS := mfcs42.lib mfc42.lib msvcrt.lib $(filter-out nafxcw.lib libcmt.lib,$(LIBS))
+SFLIBS := msvcrt.lib $(filter-out libcmt.lib,$(SFLIBS))
+comma := ,
+LDFLAGS := $(subst -subsystem:windows$(comma)4.0,-subsystem:windows,$(LDFLAGS))
 endif
 
 all: $(O)/FileZilla.exe $(O)/FzSFtp.exe

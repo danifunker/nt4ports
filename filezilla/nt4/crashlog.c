@@ -15,10 +15,20 @@ static HANDLE fault, written;
 static EXCEPTION_POINTERS *faulted;
 static DWORD faulted_thread;
 
+/* An address as it prints: 64 bits on a 64-bit Windows (XP on ARM64) */
+#ifdef _WIN64
+#define A "%016I64x"
+#else
+#define A "%08lx"
+#ifndef _BASETSD_H_	/* the NT 4.0 SDK: no DWORD_PTR */
+#define DWORD_PTR DWORD
+#endif
+#endif
+
 static void write_log(EXCEPTION_POINTERS *ep)
 {
 	char path[MAX_PATH + 32], *slash;
-	DWORD base, size, pc = 0, ra = 0, sp = 0, *p;
+	DWORD_PTR base, size, pc = 0, ra = 0, sp = 0, *p;
 	IMAGE_NT_HEADERS *nt;
 	CONTEXT *c = ep->ContextRecord;
 	EXCEPTION_RECORD *er = ep->ExceptionRecord;
@@ -33,7 +43,7 @@ static void write_log(EXCEPTION_POINTERS *ep)
 	if (!f)
 		return;
 
-	base = (DWORD)GetModuleHandleA(NULL);
+	base = (DWORD_PTR)GetModuleHandleA(NULL);
 	nt = (IMAGE_NT_HEADERS *)(base + ((IMAGE_DOS_HEADER *)base)->e_lfanew);
 	size = nt->OptionalHeader.SizeOfImage;
 #if defined(_M_PPC)
@@ -42,23 +52,25 @@ static void write_log(EXCEPTION_POINTERS *ep)
 	pc = c->Fir; ra = c->IntRa; sp = c->IntSp;
 #elif defined(_M_ALPHA)
 	pc = (DWORD)c->Fir; ra = (DWORD)c->IntRa; sp = (DWORD)c->IntSp;
+#elif defined(_M_ARM64)
+	pc = c->Pc; ra = c->Lr; sp = c->Sp;
 #elif defined(_M_ARM)
 	pc = c->Pc; ra = c->Lr; sp = c->Sp;
 #endif
 	GetLocalTime(&st);
 	fprintf(f, "FileZilla crashed %04d-%02d-%02d %02d:%02d:%02d, thread %lu\n",
 		st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, faulted_thread);
-	fprintf(f, "exception %08lx at %08lx", er->ExceptionCode, (DWORD)er->ExceptionAddress);
+	fprintf(f, "exception %08lx at " A, er->ExceptionCode, (DWORD_PTR)er->ExceptionAddress);
 	if (er->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && er->NumberParameters >= 2)
-		fprintf(f, " (%s %08lx)", er->ExceptionInformation[0] ? "writing" : "reading",
-			(DWORD)er->ExceptionInformation[1]);
-	fprintf(f, "\nimage %08lx-%08lx  pc %08lx  return address %08lx  sp %08lx\n",
+		fprintf(f, " (%s " A ")", er->ExceptionInformation[0] ? "writing" : "reading",
+			(DWORD_PTR)er->ExceptionInformation[1]);
+	fprintf(f, "\nimage " A "-" A "  pc " A "  return address " A "  sp " A "\n",
 		base, base + size, pc, ra, sp);
 	fprintf(f, "stack words pointing into the image:\n");
 	n = 0;
-	for (p = (DWORD *)sp; p && n < 64 && p < (DWORD *)sp + 4096 && !IsBadReadPtr(p, 4); p++)
+	for (p = (DWORD_PTR *)sp; p && n < 64 && p < (DWORD_PTR *)sp + 4096 && !IsBadReadPtr(p, sizeof *p); p++)
 		if (*p > base + 0x1000 && *p < base + size) {
-			fprintf(f, "  sp+%04lx: %08lx\n", (DWORD)((char *)p - (char *)sp), *p);
+			fprintf(f, "  sp+%04lx: " A "\n", (DWORD)((char *)p - (char *)sp), *p);
 			n++;
 		}
 	fprintf(f, "\n");

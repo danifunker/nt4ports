@@ -132,7 +132,7 @@ void CApiLog::LogMessage(CString SourceFile, int nSourceLine, void *pInstance, i
 	va_end(ap);
 
 	CString msg;
-	msg.Format(_T("%s(%d): %s   caller=0x%08x"), SourceFile, nSourceLine, text, (int)this);
+	msg.Format(_T("%s(%d): %s   caller=0x%08x"), SourceFile, nSourceLine, text, (INT_PTR)this);
 	
 	SendLogMessage(nMessageType, msg);
 }
@@ -148,7 +148,7 @@ void CApiLog::LogMessageRaw(CString SourceFile, int nSourceLine, void *pInstance
 		SourceFile=SourceFile.Mid(pos+1);
 	
 	CString msg;
-	msg.Format(_T("%s(%d): %s   caller=0x%08x"), SourceFile, nSourceLine, pMsg, (int)this);
+	msg.Format(_T("%s(%d): %s   caller=0x%08x"), SourceFile, nSourceLine, pMsg, (INT_PTR)this);
 	
 	SendLogMessage(nMessageType, msg);
 }

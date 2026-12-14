@@ -130,7 +130,7 @@ protected:
    // store info about *pDlgs that have been added to 
    // the tree - used for quick lookup of parent nodes
    // DWORDs are used because HTREEITEMs can't be... blame Microsoft
-	std::map< CSAPrefsSubDlg *, DWORD > m_dlgMap;
+	std::map< CSAPrefsSubDlg *, DWORD_PTR > m_dlgMap;
 
 };
 

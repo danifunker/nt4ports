@@ -195,7 +195,7 @@ BOOL CSAPrefsDialog::OnInitDialog()
 			tvi.hInsertAfter = TVI_LAST;
 			tvi.item.cchTextMax = 0;
 			tvi.item.pszText = LPSTR_TEXTCALLBACK;
-			tvi.item.lParam = (long)pPS;
+			tvi.item.lParam = (LONG_PTR)pPS;
 			tvi.item.mask = TVIF_PARAM | TVIF_TEXT;
 			
 			HTREEITEM hTree = m_pageTree.InsertItem(&tvi);
@@ -204,7 +204,7 @@ BOOL CSAPrefsDialog::OnInitDialog()
 			// keep track of the dlg's we've added (for parent selection)
 			if (hTree)
 			{
-				DWORD dwTree = (DWORD)hTree;
+				DWORD dwTree = (DWORD_PTR)hTree;
 				m_dlgMap[pPS->pDlg] = dwTree;
 			}
 		}
@@ -254,7 +254,7 @@ HTREEITEM CSAPrefsDialog::FindHTREEItemForDlg(CSAPrefsSubDlg *pParent)
 	}
 	else
 	{
-		std::map< CSAPrefsSubDlg *, DWORD >::iterator iter=m_dlgMap.find(pParent);
+		std::map< CSAPrefsSubDlg *, DWORD_PTR >::iterator iter=m_dlgMap.find(pParent);
 		if (iter!=m_dlgMap.end())
 		{
 			return (HTREEITEM)iter->second;
@@ -597,7 +597,7 @@ void CSAPrefsDialog::OnPhelp()
 					nm.code=PSN_HELP;
 					nm.hwndFrom=m_hWnd;
 					nm.idFrom=CSAPrefsDialog::IDD;
-					pPS->pDlg->SendMessage(WM_NOTIFY, 0, (long)&nm);
+					pPS->pDlg->SendMessage(WM_NOTIFY, 0, (LONG_PTR)&nm);
 				}
 			}
 		}

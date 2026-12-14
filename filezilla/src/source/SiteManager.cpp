@@ -79,7 +79,7 @@ bool After_Menu( LPVOID lpData, LPCTSTR lpszName, LPVOID lpItem)
 bool CSiteManager::NewItem_Tree(LPVOID lpData, LPCTSTR lpszName, LPVOID lpParent, t_SiteManagerItem *site, bool isDefault, LPVOID lpDefault)
 {
 	HTREEITEM item = ((CTreeCtrl *)lpData)->InsertItem(lpszName, 2, 2, (HTREEITEM)lpParent, TVI_SORT);
-	((CTreeCtrl *)lpData)->SetItemData(item, (DWORD)site);
+	((CTreeCtrl *)lpData)->SetItemData(item, (DWORD_PTR)site);
 	if ( isDefault)
 		*((HTREEITEM *)lpDefault) = item;
 
@@ -92,7 +92,7 @@ bool CSiteManager::NewFolder_Tree( LPVOID lpData, LPCTSTR lpszName, LPVOID &lpPa
 	t_SiteManagerItem *pFolder = new t_SiteManagerItem;
 	pFolder->name = lpszName;
 	pFolder->NodeType = FOLDER;
-	((CTreeCtrl *)lpData)->SetItemData((HTREEITEM)lpParent, (DWORD)pFolder);
+	((CTreeCtrl *)lpData)->SetItemData((HTREEITEM)lpParent, (DWORD_PTR)pFolder);
 	return true;
 }
 
@@ -373,7 +373,7 @@ BOOL CSiteManager::OnInitDialog()
 	t_SiteManagerItem *root_pFolder = new t_SiteManagerItem;
 	root_pFolder->name = str;
 	root_pFolder->NodeType = FOLDER;
-	m_cTree.SetItemData(item, (DWORD)root_pFolder);
+	m_cTree.SetItemData(item, (DWORD_PTR)root_pFolder);
 
 	CMarkupSTL *pMarkup;
 	if (COptions::LockXML(&pMarkup))
@@ -470,7 +470,7 @@ BOOL CSiteManager::OnInitDialog()
 		site->nTimeZoneOffset2 = m_addserver.nTimeZoneOffset % 60;
 		site->NodeType = SITE;
 
-		m_cTree.SetItemData(item,(DWORD)site);
+		m_cTree.SetItemData(item,(DWORD_PTR)site);
 		m_cTree.SelectItem(item);
 		DisplaySite(site);
 		m_cTree.SetFocus();
@@ -533,7 +533,7 @@ void CSiteManager::OnNew()
 	site->nServerType=0;
 	site->name=name;
 	site->NodeType=SITE;
-	m_cTree.SetItemData(item,(DWORD)site);
+	m_cTree.SetItemData(item,(DWORD_PTR)site);
 
 	// Re-sort with folders first if that option is selected.  This must come AFTER the SetItemData command above.
 	if (COptions::GetOptionVal(OPTION_SORTSITEMANAGERFOLDERSFIRST))
@@ -1491,7 +1491,7 @@ void CSiteManager::Import(CString filename)
 					hItem=m_cTree.InsertItem(segment, hParent, TVI_SORT);
 					pSite->name = segment;
 					pSite->NodeType = FOLDER;
-					m_cTree.SetItemData(hItem, DWORD(pSite));
+					m_cTree.SetItemData(hItem, DWORD_PTR(pSite));
 				}
 				if (!COptions::GetOptionVal(OPTION_SITEMANAGERNOEXPANDFOLDERS) || m_cTree.GetRootItem()==hParent)
 					m_cTree.Expand(hParent, TVE_EXPAND);
@@ -1519,7 +1519,7 @@ void CSiteManager::Import(CString filename)
 			HTREEITEM item=m_cTree.InsertItem(newname, 2, 2, hParent, TVI_SORT);
 			pSite->name = newname;
 			pSite->NodeType=SITE;
-			m_cTree.SetItemData(item, (DWORD)pSite);
+			m_cTree.SetItemData(item, (DWORD_PTR)pSite);
 			if (!COptions::GetOptionVal(OPTION_SITEMANAGERNOEXPANDFOLDERS))
 				m_cTree.Expand(hParent, TVE_EXPAND);
 		}
@@ -1597,7 +1597,7 @@ void CSiteManager::Import(CString filename)
 			HTREEITEM item=m_cTree.InsertItem(newname, 2, 2, hParent, TVI_SORT);
 			pSite->name=newname;
 			pSite->NodeType=SITE;
-			m_cTree.SetItemData(item, (DWORD)pSite);
+			m_cTree.SetItemData(item, (DWORD_PTR)pSite);
 			if (!COptions::GetOptionVal(OPTION_SITEMANAGERNOEXPANDFOLDERS))
 				m_cTree.Expand(hParent, TVE_EXPAND);
 		}
@@ -1635,7 +1635,7 @@ void CSiteManager::ImportXML(CMarkupSTL *pMarkup, HTREEITEM &parent)
 				t_SiteManagerItem *pFolder=new t_SiteManagerItem;
 				pFolder->name = name;
 				pFolder->NodeType = FOLDER;
-				m_cTree.SetItemData(hItem, (DWORD)pFolder);
+				m_cTree.SetItemData(hItem, (DWORD_PTR)pFolder);
 			}
 			else //We found one, so we will update it
 				hItem=child;
@@ -1673,7 +1673,7 @@ void CSiteManager::ImportXML(CMarkupSTL *pMarkup, HTREEITEM &parent)
 				HTREEITEM item=m_cTree.InsertItem(newname, 2, 2, parent, TVI_SORT);
 				site->name = newname;
 				site->NodeType = SITE;
-				m_cTree.SetItemData(item, (DWORD)site);
+				m_cTree.SetItemData(item, (DWORD_PTR)site);
 				if (!COptions::GetOptionVal(OPTION_SITEMANAGERNOEXPANDFOLDERS))
 					m_cTree.Expand(item, TVE_EXPAND);
 				if (_ttoi(pMarkup->GetChildAttrib( _T("DefaultSite") )))
@@ -2165,7 +2165,7 @@ void CSiteManager::OnSitemanagerNewfolder()
 	t_SiteManagerItem *pFolder = new t_SiteManagerItem;
 	pFolder->name=name;
 	pFolder->NodeType=FOLDER;
-	m_cTree.SetItemData(item, (DWORD)pFolder);
+	m_cTree.SetItemData(item, (DWORD_PTR)pFolder);
 	// Re-sort with folders first if that option is selected.  This must come AFTER the SetItemData command above.
 	if (COptions::GetOptionVal(OPTION_SORTSITEMANAGERFOLDERSFIRST))
 	{
@@ -2766,7 +2766,7 @@ void CSiteManager::OnSitemanagerCopy()
 	m_cTree.Expand(parent, TVE_EXPAND);
 	t_SiteManagerItem *site=new t_SiteManagerItem;
 	*site = *pData;
-	m_cTree.SetItemData(item,(DWORD)site);
+	m_cTree.SetItemData(item,(DWORD_PTR)site);
 
 	// Re-sort with folders first if that option is selected.  This must come AFTER the SetItemData command above.
 	if (COptions::GetOptionVal(OPTION_SORTSITEMANAGERFOLDERSFIRST))

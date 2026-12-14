@@ -118,7 +118,7 @@ int CAsyncGssSocketLayer::Send(const void* lpBuf, int nBufLen, int nFlags)
 
 			char *str = new char[strlen(encBuffer) + 30];
 			sprintf(str, "Encrypted command: %s", encBuffer);
-			DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_INFO, (int)str);
+			DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_INFO, (INT_PTR)str);
 			delete [] str;
 			strcat(encBuffer, "\r\n");
 			encBufferLen = strlen(encBuffer);
@@ -553,7 +553,7 @@ void CAsyncGssSocketLayer::OnReceive(int nErrorCode)
 						// Decrypt line
 						char *str = new char[strlen(decBuffer) + 30];
 						sprintf(str, "Encrypted reply: %s", decBuffer);
-						DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_INFO, (int)str);
+						DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_INFO, (INT_PTR)str);
 						delete [] str;
 						int nDecrypted = pFzGss_DecryptMessage(m_pData, decBuffer, sendme);
 						if (!nDecrypted)
@@ -575,7 +575,7 @@ void CAsyncGssSocketLayer::OnReceive(int nErrorCode)
 								nDecrypted--;
 							decBuffer[nDecrypted] = 0;
 							m_nAwaitingReply = 0;
-							DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_REPLY, (int)decBuffer);
+							DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_REPLY, (INT_PTR)decBuffer);
 							if (decBuffer[nDecrypted - 1]!='\n')
 							{
 								decBuffer[nDecrypted++]='\r';
@@ -1038,14 +1038,14 @@ int CAsyncGssSocketLayer::GetClientAuth(const char* pHost)
 		int SockAddrLen = sizeof(m_myAddr);
 		if (!GetPeerName(&m_myAddr, &SockAddrLen))
 		{
-			DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_ERROR, (int)"GetAuth() GetPeerName() failed");
+			DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_ERROR, (INT_PTR)"GetAuth() GetPeerName() failed");
 			return FALSE;
 		}
 				
 		memset(&m_hisAddr, 0, sizeof(m_hisAddr));
 		if (!GetSockName(&m_hisAddr, &SockAddrLen))
 		{
-			DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_ERROR, (int)"GetAuth() GetSockName() failed");
+			DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_ERROR, (INT_PTR)"GetAuth() GetSockName() failed");
 			return FALSE;
 		}
 				
@@ -1062,7 +1062,7 @@ int CAsyncGssSocketLayer::GetClientAuth(const char* pHost)
 	}
 	else
 	{
-		DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_ERROR, (int)"GetClientAuth(933): GSS api not initialized!");
+		DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_ERROR, (INT_PTR)"GetClientAuth(933): GSS api not initialized!");
 		m_gotAuth = 0;//SEND_DATA_IN_THE_CLEAR;
 	}
 	return m_gotAuth;
@@ -1095,7 +1095,7 @@ int CALLBACK CAsyncGssSocketLayer::Callback(void *pData, int nParam1, int nParam
 				pLayer->DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_COMMAND, nParam3);
 				char *str = new char[strlen((char *)nParam2)+25];
 				sprintf(str, "Encrypted command: %s", (char *)nParam2);
-				pLayer->DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_INFO, (int)str);
+				pLayer->DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_INFO, (INT_PTR)str);
 				delete [] str;
 			}
 			else
@@ -1163,7 +1163,7 @@ void CAsyncGssSocketLayer::ReceiveReply()
 			return;
 		m_nAwaitingReply = 0;
 		m_pReceiveBuffer[m_nReceiveBufferLen] = 0;	
-		DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_REPLY, (int)m_pReceiveBuffer);
+		DoLayerCallback(LAYERCALLBACK_LAYERSPECIFIC, GSS_REPLY, (INT_PTR)m_pReceiveBuffer);
 		int res = pFzGss_ProcessReply(m_pData, m_pReceiveBuffer);
 		m_nReceiveBufferLen = 0;
 		if (res == 1)

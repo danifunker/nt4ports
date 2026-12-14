@@ -147,7 +147,7 @@ void CStatusCtrl::OnOutputcontextClearall()
 	*(int *)buffer = 0;
 
 	EDITSTREAM es;
-	es.dwCookie = (DWORD)buffer; // Pass a pointer to the CString to the callback function 
+	es.dwCookie = (DWORD_PTR)buffer; // Pass a pointer to the CString to the callback function 
 	es.pfnCallback = RichEditStreamInCallback; // Specify the pointer to the callback function.
 	
 	StreamIn(SF_RTF, es); // Perform the streaming
@@ -297,7 +297,7 @@ int CStatusCtrl::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	*(int *)buffer = 0;
 
 	EDITSTREAM es;
-	es.dwCookie = (DWORD)buffer; // Pass a pointer to the CString to the callback function 
+	es.dwCookie = (DWORD_PTR)buffer; // Pass a pointer to the CString to the callback function 
 	es.pfnCallback = RichEditStreamInCallback; // Specify the pointer to the callback function.
 	
 	StreamIn(SF_RTF, es); // Perform the streaming
@@ -410,7 +410,7 @@ void CStatusCtrl::ShowStatus(CString status, int nType)
 
 	EDITSTREAM es;
 
-	es.dwCookie = (DWORD)buffer; // Pass a pointer to the CString to the callback function 
+	es.dwCookie = (DWORD_PTR)buffer; // Pass a pointer to the CString to the callback function 
 	es.pfnCallback = RichEditStreamInCallback; // Specify the pointer to the callback function.
 
 	CWnd *pFocusWnd = GetFocus();

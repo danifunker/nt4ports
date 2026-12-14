@@ -100,3 +100,15 @@ Each build puts `FileZilla.exe`, `FzSFtp.exe` and `FileZilla.map` in `filezilla/
   the process.
 - The PINT SDK's `cl`, `link` and `rc` set `INCLUDE` and `LIB` themselves, so MFC's
   folders go in through `CL` and `LINK`.
+
+## ARM64 (Windows XP on ARM64, PiXPSP1)
+
+`nt4/build-arm64.sh` builds `FileZilla.exe` and `FzSFtp.exe` with PiXPSP1's `tools/apps64` kit:
+`nt4/Makefile` with `CPU=arm64`, against XP's own `mfc42.dll` (`_AFXDLL`, `_AFX_NOFORCE_LIBS` as XP's
+build has them) and `msvcrt.dll`, XP's versions of the system, shell and comctl32, and XP's own IPv6
+types (`fz_ipv6.h` stands back on `_WIN64`). The 64-bit changes: pointers kept in `DWORD`, `long` or
+`int` (tree and list item data, the Site Manager, the status control, the folder browser, the settings
+dialog's page map, the layer callbacks' `nParam2`) are now `DWORD_PTR`, `LONG_PTR` or `INT_PTR`;
+window words through `GWLP_*`; the crash log prints 64-bit addresses and reads ARM64's registers. The
+Kerberos (GSS) layer is unchanged: it loads a DLL there is none of. Built, not run; the builds for the
+other CPUs were not tried again.

@@ -152,7 +152,7 @@ HWND CHookWnd::Unhook()
       }
       else
       {
-		    SetWindowLongPtr(m_hWnd, GWL_WNDPROC, (LONG)m_pfnSuperWindowProc);
+		    SetWindowLongPtr(m_hWnd, GWLP_WNDPROC, (LONG_PTR)m_pfnSuperWindowProc);
 
         //Remove the first hook as a windows property
         RemoveProp(m_hWnd, sm_pszFirstHookProp);

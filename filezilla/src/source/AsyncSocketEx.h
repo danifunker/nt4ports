@@ -91,7 +91,7 @@ struct t_callbackMsg
 	CAsyncSocketExLayer* pLayer;
 	int nType;
 	int nParam1;
-	int nParam2;
+	INT_PTR nParam2;
 	char* str;
 };
 

@@ -62,7 +62,7 @@ public:
 
 		m_hWnd=CreateWindow(_T("CSFtpIpc Helper Window"), _T("CSFtpIpc Helper Window"), 0, 0, 0, 0, 0, 0, 0, 0, GetModuleHandle(0));
 		ASSERT(m_hWnd);
-		SetWindowLongPtr(m_hWnd, GWL_USERDATA, (LONG)this);
+		SetWindowLongPtr(m_hWnd, GWLP_USERDATA, (LONG_PTR)this);
 	}
 
 	virtual ~CSFtpIpcHelperWindow()
@@ -78,7 +78,7 @@ public:
 	{
 		if (message==WM_USER)
 		{
-			CSFtpIpcHelperWindow *pWnd=(CSFtpIpcHelperWindow *)GetWindowLongPtr(hWnd, GWL_USERDATA);
+			CSFtpIpcHelperWindow *pWnd=(CSFtpIpcHelperWindow *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
 			ASSERT(pWnd);
 			if (reinterpret_cast<CSFtpIpc*>(wParam)!=pWnd->m_pOwner || !lParam)
 				return 3;
@@ -112,7 +112,7 @@ public:
 		}
 		else if (message>WM_USER)
 		{
-			CSFtpIpcHelperWindow *pWnd=(CSFtpIpcHelperWindow *)GetWindowLongPtr(hWnd, GWL_USERDATA);
+			CSFtpIpcHelperWindow *pWnd=(CSFtpIpcHelperWindow *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
 			ASSERT(pWnd);
 			if (reinterpret_cast<CSFtpIpcHelperWindow*>(lParam)!=pWnd || reinterpret_cast<CSFtpIpc*>(wParam)!=pWnd->m_pOwner)
 				return 0;
