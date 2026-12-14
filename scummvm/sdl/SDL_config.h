@@ -16,14 +16,21 @@ typedef unsigned __int32	uint32_t;
 typedef signed __int64		int64_t;
 typedef unsigned __int64	uint64_t;
 #ifndef _UINTPTR_T_DEFINED
+#ifdef _WIN64
+typedef unsigned __int64	uintptr_t;
+#else
 typedef unsigned int		uintptr_t;
+#endif
 #define _UINTPTR_T_DEFINED
 #endif
+/* (the NT 4.0 SDK has no DWORD_PTR and LONG_PTR; a 64-bit Windows, XP on ARM64, has them in basetsd.h) */
+#ifndef _WIN64
 #if !defined(DWORD_PTR)
 #define DWORD_PTR DWORD
 #endif
 #if !defined(LONG_PTR)
 #define LONG_PTR LONG
+#endif
 #endif
 #define SDL_HAS_64BIT_TYPE	1
 

@@ -80,3 +80,14 @@ doesn't quit a game; the window's close button and Alt+F4 do.
 Not built in: MP3, Ogg Vorbis, FLAC, MPEG-2, Theora, JPEG and PNG, FreeType, OpenGL and 3D,
 the MT-32 emulator, translations, text to speech and networking, and the engines that need
 them (AGS, Wintermute, The Longest Journey, Grim Fandango and others).
+
+## ARM64 (Windows XP on ARM64, PiXPSP1)
+
+`arm64/build.sh scummvm-2.9.1 SDL-1.2.15` builds `obj-arm64/scummvm.exe` with PiXPSP1's `tools/apps64` kit:
+the same patch, engines, `create_project` run, SDL configuration and zlib as `pint/build.sh`, with XP's headers
+and `msvcrt.dll`. `pint/include` is used without what XP's headers or the kit have (`stdint.h`, `inttypes.h`,
+`intrin.h`, `winresrc.h`), and its `windows.h` wrapper is pointed at XP's `windows.h`, without its stand-ins
+for Internet Explorer 5's `shlobj.h`. `pint_crt.cpp` leaves out, on `_WIN64`, the float functions that XP's
+`msvcrt.dll` and `math.h` have; `../scummvm/sdl/SDL_config.h` makes `uintptr_t` 64-bit and leaves
+`DWORD_PTR`/`LONG_PTR` to `basetsd.h` there. No pointer truncation warnings in any of its 3216 sources.
+Built, not run.

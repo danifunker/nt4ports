@@ -17,6 +17,9 @@ extern "C" {
 // MSVC 14 calls it where a noexcept function would throw; ScummVM throws nothing.
 void __cdecl __std_terminate(void) { abort(); }
 
+// (64-bit Windows, XP on ARM64: its msvcrt.dll has these, and the compiler knows several as intrinsics, which
+// cannot be defined)
+#ifndef _WIN64
 float acosf(float x) { return (float)acos(x); }
 float asinf(float x) { return (float)asin(x); }
 float atanf(float x) { return (float)atan(x); }
@@ -36,11 +39,15 @@ float ceilf(float x) { return (float)ceil(x); }
 float floorf(float x) { return (float)floor(x); }
 float fabsf(float x) { return (float)fabs(x); }
 float fmodf(float x, float y) { return (float)fmod(x, y); }
+#endif
 float hypotf(float x, float y) { return (float)_hypot(x, y); }
+// (and these: XP's math.h for a 64-bit CPU has them, inline or exported)
+#ifndef _WIN64
 double hypot(double x, double y) { return _hypot(x, y); }
 float ldexpf(float x, int e) { return (float)ldexp(x, e); }
 float frexpf(float x, int *e) { return (float)frexp(x, e); }
 float modff(float x, float *ip) { double d; float r = (float)modf(x, &d); *ip = (float)d; return r; }
+#endif
 double trunc(double x) { return x < 0 ? ceil(x) : floor(x); }
 float truncf(float x) { return (float)trunc(x); }
 double round(double x) { return x < 0 ? ceil(x - 0.5) : floor(x + 0.5); }
