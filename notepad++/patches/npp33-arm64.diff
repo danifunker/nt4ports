@@ -1,0 +1,718 @@
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/Notepad_plus.cpp npp/PowerEditor/src/Notepad_plus.cpp
+--- a/PowerEditor/src/Notepad_plus.cpp	2026-12-14 14:37:13.457661531 -0500
++++ b/PowerEditor/src/Notepad_plus.cpp	2026-12-14 14:34:42.364228997 -0500
+@@ -4746,22 +4746,22 @@
+ 			return ::DefWindowProc(hwnd, Message, wParam, lParam);
+ 		}
+ 		else
+-			return ((Notepad_plus *)::GetWindowLong(hwnd, GWL_USERDATA))->runProc(hwnd, Message, wParam, lParam);
++			return ((Notepad_plus *)::GetWindowLongPtr(hwnd, GWLP_USERDATA))->runProc(hwnd, Message, wParam, lParam);
+ 	}
+ 
+     case WM_NCCREATE : // First message we get the ptr of instantiated object
+-                       // then stock it into GWL_USERDATA index in order to retrieve afterward
++                       // then stock it into GWLP_USERDATA index in order to retrieve afterward
+ 	{
+ 		Notepad_plus *pM30ide = (Notepad_plus *)(((LPCREATESTRUCT)lParam)->lpCreateParams);
+ 		pM30ide->_hSelf = hwnd;
+-		::SetWindowLong(hwnd, GWL_USERDATA, (LONG)pM30ide);
++		::SetWindowLongPtr(hwnd, GWLP_USERDATA, (LONG_PTR)pM30ide);
+ 
+ 		return TRUE;
+ 	}
+ 
+     default :
+     {
+-      return ((Notepad_plus *)::GetWindowLong(hwnd, GWL_USERDATA))->runProc(hwnd, Message, wParam, lParam);
++      return ((Notepad_plus *)::GetWindowLongPtr(hwnd, GWLP_USERDATA))->runProc(hwnd, Message, wParam, lParam);
+     }
+   }
+ }
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/npp_nt4compat.h npp/PowerEditor/src/npp_nt4compat.h
+--- a/PowerEditor/src/npp_nt4compat.h	2026-12-14 14:37:13.459012894 -0500
++++ b/PowerEditor/src/npp_nt4compat.h	2026-12-14 14:35:52.933588442 -0500
+@@ -7,6 +7,19 @@
+ #endif
+ /* Some sources include shlwapi.h before anything that includes windows.h. */
+ #include <windows.h>
++/* The pointer-sized window words of 64-bit Windows (XP on ARM64); the SDKs of NT 4.0 have only the 32-bit
++ * ones, which are the same thing there. */
++#ifndef GWLP_USERDATA
++#define GWLP_USERDATA GWLP_USERDATA
++#define GWLP_WNDPROC GWLP_WNDPROC
++#define DWLP_MSGRESULT DWLP_MSGRESULT
++#define DWLP_USER DWLP_USER
++#define GetWindowLongPtr GetWindowLong
++#define SetWindowLongPtr SetWindowLong
++#define LONG_PTR LONG
++#define UINT_PTR UINT
++#define INT_PTR int
++#endif
+ /* VC6 keeps a for-loop variable in the enclosing scope. */
+ #if defined(_MSC_VER) && _MSC_VER < 1300
+ #define for if (0) {} else for
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/ScitillaComponent/UserDefineDialog.h npp/PowerEditor/src/ScitillaComponent/UserDefineDialog.h
+--- a/PowerEditor/src/ScitillaComponent/UserDefineDialog.h	2005-06-25 23:59:46.000000000 -0400
++++ b/PowerEditor/src/ScitillaComponent/UserDefineDialog.h	2026-12-14 14:35:52.928937737 -0500
+@@ -443,8 +443,8 @@
+ 		_txtLen = txtLen;
+     };
+ 
+-    long doDialog() {
+-		return long(::DialogBoxParam(_hInst, MAKEINTRESOURCE(IDD_STRING_DLG), _hParent,  (DLGPROC)dlgProc, (LPARAM)this));
++    INT_PTR doDialog() {
++		return ::DialogBoxParam(_hInst, MAKEINTRESOURCE(IDD_STRING_DLG), _hParent,  (DLGPROC)dlgProc, (LPARAM)this);
+     };
+ 
+ 	virtual void destroy() {};
+@@ -473,7 +473,7 @@
+ 					case IDOK :
+ 					{
+ 						::GetDlgItemText(_hSelf, IDC_STRING_EDIT, _textValue, 256);
+-						::EndDialog(_hSelf, int(_textValue));
++						::EndDialog(_hSelf, (INT_PTR)_textValue);
+ 						return TRUE;
+ 					}
+ 
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/WinControls/AboutDlg/URLCtrl.cpp npp/PowerEditor/src/WinControls/AboutDlg/URLCtrl.cpp
+--- a/PowerEditor/src/WinControls/AboutDlg/URLCtrl.cpp	2004-03-05 18:01:24.000000000 -0500
++++ b/PowerEditor/src/WinControls/AboutDlg/URLCtrl.cpp	2026-12-14 14:34:42.363486318 -0500
+@@ -90,10 +90,10 @@
+ 	_visitedColor = RGB(128,0,128);
+ 
+ 	// subclass the static control
+-    _oldproc = (WNDPROC)::SetWindowLong(itemHandle, GWL_WNDPROC, (LONG)URLCtrlProc);
++    _oldproc = (WNDPROC)::SetWindowLongPtr(itemHandle, GWLP_WNDPROC, (LONG_PTR)URLCtrlProc);
+ 
+ 	// associate the URL structure with the static control
+-    ::SetWindowLong(itemHandle, GWL_USERDATA, (LONG)this);
++    ::SetWindowLongPtr(itemHandle, GWLP_USERDATA, (LONG_PTR)this);
+ }
+ 
+ LRESULT URLCtrl::runProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam) 
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/WinControls/AboutDlg/URLCtrl.h npp/PowerEditor/src/WinControls/AboutDlg/URLCtrl.h
+--- a/PowerEditor/src/WinControls/AboutDlg/URLCtrl.h	2003-11-30 17:58:04.000000000 -0500
++++ b/PowerEditor/src/WinControls/AboutDlg/URLCtrl.h	2026-12-14 14:34:42.363784462 -0500
+@@ -36,7 +36,7 @@
+ 
+ 
+     static LRESULT CALLBACK URLCtrlProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam){
+-        return ((URLCtrl *)(::GetWindowLong(hwnd, GWL_USERDATA)))->runProc(hwnd, Message, wParam, lParam);
++        return ((URLCtrl *)(::GetWindowLongPtr(hwnd, GWLP_USERDATA)))->runProc(hwnd, Message, wParam, lParam);
+     };
+     LRESULT runProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam);
+ };
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/WinControls/ColourPicker/ColourPicker.cpp npp/PowerEditor/src/WinControls/ColourPicker/ColourPicker.cpp
+--- a/PowerEditor/src/WinControls/ColourPicker/ColourPicker.cpp	2005-05-19 22:08:42.000000000 -0400
++++ b/PowerEditor/src/WinControls/ColourPicker/ColourPicker.cpp	2026-12-14 14:34:42.365503028 -0500
+@@ -43,8 +43,8 @@
+ 	}
+ 
+     
+-    ::SetWindowLong(_hSelf, GWL_USERDATA, reinterpret_cast<LONG>(this));
+-	_buttonDefaultProc = reinterpret_cast<WNDPROC>(::SetWindowLong(_hSelf, GWL_WNDPROC, reinterpret_cast<LONG>(staticWinProc)));	 
++    ::SetWindowLongPtr(_hSelf, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));
++	_buttonDefaultProc = reinterpret_cast<WNDPROC>(::SetWindowLongPtr(_hSelf, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(staticWinProc)));	 
+ 
+ }
+ 
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/WinControls/ColourPicker/ColourPicker.h npp/PowerEditor/src/WinControls/ColourPicker/ColourPicker.h
+--- a/PowerEditor/src/WinControls/ColourPicker/ColourPicker.h	2005-01-16 18:27:50.000000000 -0500
++++ b/PowerEditor/src/WinControls/ColourPicker/ColourPicker.h	2026-12-14 14:34:42.366502879 -0500
+@@ -48,7 +48,7 @@
+ 	ColourPopup *_pColourPopup;
+ 
+     static LRESULT CALLBACK staticWinProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam) {
+-        return (((ColourPicker *)(::GetWindowLong(hwnd, GWL_USERDATA)))->runProc(Message, wParam, lParam));
++        return (((ColourPicker *)(::GetWindowLongPtr(hwnd, GWLP_USERDATA)))->runProc(Message, wParam, lParam));
+     };
+ 	LRESULT runProc(UINT Message, WPARAM wParam, LPARAM lParam);
+     inline void drawSelf(HDC hDC);
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/WinControls/ColourPicker/ColourPopup.cpp npp/PowerEditor/src/WinControls/ColourPicker/ColourPopup.cpp
+--- a/PowerEditor/src/WinControls/ColourPicker/ColourPopup.cpp	2004-11-26 16:39:00.000000000 -0500
++++ b/PowerEditor/src/WinControls/ColourPicker/ColourPopup.cpp	2026-12-14 14:34:42.365889591 -0500
+@@ -62,14 +62,14 @@
+ 		{
+ 			ColourPopup *pColourPopup = (ColourPopup *)(lParam);
+ 			pColourPopup->_hSelf = hwnd;
+-			::SetWindowLong(hwnd, GWL_USERDATA, (long)lParam);
++			::SetWindowLongPtr(hwnd, GWLP_USERDATA, (long)lParam);
+ 			pColourPopup->run_dlgProc(message, wParam, lParam);
+ 			return TRUE;
+ 		}
+ 
+ 		default :
+ 		{
+-			ColourPopup *pColourPopup = reinterpret_cast<ColourPopup *>(::GetWindowLong(hwnd, GWL_USERDATA));
++			ColourPopup *pColourPopup = reinterpret_cast<ColourPopup *>(::GetWindowLongPtr(hwnd, GWLP_USERDATA));
+ 			if (!pColourPopup)
+ 				return FALSE;
+ 			return pColourPopup->run_dlgProc(message, wParam, lParam);
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/WinControls/ColourPicker/WordStyleDlg.h npp/PowerEditor/src/WinControls/ColourPicker/WordStyleDlg.h
+--- a/PowerEditor/src/WinControls/ColourPicker/WordStyleDlg.h	2005-08-30 23:39:34.000000000 -0400
++++ b/PowerEditor/src/WinControls/ColourPicker/WordStyleDlg.h	2026-12-14 14:34:42.366142692 -0500
+@@ -47,8 +47,8 @@
+ 		return oldColour;
+ 	};
+ 	void hookOn(HWND staticHandle) {
+-		::SetWindowLong(staticHandle, GWL_USERDATA, (LONG)this);
+-		_oldProc = (WNDPROC)::SetWindowLong(staticHandle, GWL_WNDPROC, (LONG)staticProc);
++		::SetWindowLongPtr(staticHandle, GWLP_USERDATA, (LONG_PTR)this);
++		_oldProc = (WNDPROC)::SetWindowLongPtr(staticHandle, GWLP_WNDPROC, (LONG_PTR)staticProc);
+ 	};
+ private :
+ 	COLORREF _colour;
+@@ -56,7 +56,7 @@
+ 	HFONT _hFont;
+ 
+ 	static BOOL CALLBACK staticProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam){
+-		ColourStaticTextHooker *pColourStaticTextHooker = reinterpret_cast<ColourStaticTextHooker *>(::GetWindowLong(hwnd, GWL_USERDATA));
++		ColourStaticTextHooker *pColourStaticTextHooker = reinterpret_cast<ColourStaticTextHooker *>(::GetWindowLongPtr(hwnd, GWLP_USERDATA));
+ 		return pColourStaticTextHooker->colourStaticProc(hwnd, message, wParam, lParam);
+ 	}; 
+ 	BOOL CALLBACK colourStaticProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam);
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/WinControls/Grid/BabyGrid.cpp npp/PowerEditor/src/WinControls/Grid/BabyGrid.cpp
+--- a/PowerEditor/src/WinControls/Grid/BabyGrid.cpp	2005-10-07 22:41:00.000000000 -0400
++++ b/PowerEditor/src/WinControls/Grid/BabyGrid.cpp	2026-12-14 14:36:31.243564217 -0500
+@@ -482,7 +482,7 @@
+       
+ 	 SetCell(&BGcell,r,c);
+ 	 strcpy(buffer,"");
+-	 SendMessage(hWnd,BGM_GETCELLDATA,(UINT)&BGcell,(long)buffer);
++	 SendMessage(hWnd,BGM_GETCELLDATA,(WPARAM)&BGcell,(LPARAM)buffer);
+ 	 if(BGHS[SI].COLUMNSNUMBERED)
+ 	 {
+ 	  if(c>0)
+@@ -529,7 +529,7 @@
+ 		 rectsave=rect;
+ 		 SetCell(&BGcell,r,c);
+ 		 strcpy(buffer,"");
+-		 SendMessage(hWnd,BGM_GETCELLDATA,(UINT)&BGcell,(long)buffer);
++		 SendMessage(hWnd,BGM_GETCELLDATA,(WPARAM)&BGcell,(LPARAM)buffer);
+ 		 if((c==0)&&(BGHS[SI].ROWSNUMBERED))
+ 		 {
+ 		  wsprintf(buffer,"%d",r);
+@@ -543,7 +543,7 @@
+ 		 {
+ 		  HBRUSH hbrush,holdbrush;
+ 		  HPEN hpen,holdpen;
+-		  iProtection=SendMessage(hWnd,BGM_GETPROTECTION,(UINT)&BGcell,0);
++		  iProtection=SendMessage(hWnd,BGM_GETPROTECTION,(WPARAM)&BGcell,0);
+ 		  if(BGHS[SI].DRAWHIGHLIGHT)//highlight on
+ 			  {
+ 			   if(r==BGHS[SI].cursorrow)
+@@ -594,7 +594,7 @@
+ 		 rect.right -= 2;
+ 		 rect.left += 2;
+ 
+-		 iDataType=SendMessage(hWnd,BGM_GETTYPE,(UINT)&BGcell,0);
++		 iDataType=SendMessage(hWnd,BGM_GETTYPE,(WPARAM)&BGcell,0);
+          if((iDataType < 1)||(iDataType > 5))
+              {
+               iDataType = 1;//default to alphanumeric data type.. can't happen
+@@ -660,7 +660,7 @@
+                buffer[0]=0x20;
+                BGHS[SI].ownerdrawitem = atoi(buffer);
+ 			   wParam=MAKEWPARAM((UINT)GetMenu(hWnd),BGN_OWNERDRAW);
+-			   SendMessage(GetParent(hWnd),WM_COMMAND,wParam,(long)&rect);
++			   SendMessage(GetParent(hWnd),WM_COMMAND,wParam,(LPARAM)&rect);
+ 			 }
+ 
+          if(BGHS[SI].EDITING)
+@@ -737,7 +737,7 @@
+ void SetCurrentCellStatus(HWND hWnd,int SelfIndex)
+     {
+        SetCell(&BGcell,BGHS[SelfIndex].cursorrow,BGHS[SelfIndex].cursorcol);
+-       if(SendMessage(hWnd,BGM_GETPROTECTION,(UINT)&BGcell,0))
++       if(SendMessage(hWnd,BGM_GETPROTECTION,(WPARAM)&BGcell,0))
+            {
+             BGHS[SelfIndex].CURRENTCELLPROTECTED = TRUE;
+            }
+@@ -1199,7 +1199,7 @@
+      c=BGHS[SI].cursorcol;
+      cell.row = r;
+      cell.col = c;
+-     SendMessage(hWnd,BGM_SETCELLDATA,(UINT)&cell,(long)BGHS[SI].editstring);
++     SendMessage(hWnd,BGM_SETCELLDATA,(WPARAM)&cell,(LPARAM)BGHS[SI].editstring);
+      strcpy(BGHS[SI].editstring,"");
+      RefreshGrid(hWnd);
+      BGHS[SI].EDITING = FALSE;
+@@ -1595,7 +1595,7 @@
+               if(FindResult != LB_ERR)
+                   {
+                    //it was found, get the text, modify text delete it from list, add modified to list
+-				   SendMessage(BGHS[SelfIndex].hlist1,LB_GETTEXT,FindResult,(long)buffer);
++				   SendMessage(BGHS[SelfIndex].hlist1,LB_GETTEXT,FindResult,(LPARAM)buffer);
+ 				   if((BOOL)lParam)
+ 				   {
+ 					buffer[10] = 'P';
+@@ -1605,7 +1605,7 @@
+ 					buffer[10] = 'U';
+ 				   }
+                    SendMessage(BGHS[SelfIndex].hlist1,LB_DELETESTRING,FindResult,0);
+-				   SendMessage(BGHS[SelfIndex].hlist1,LB_ADDSTRING,FindResult,(long)buffer);
++				   SendMessage(BGHS[SelfIndex].hlist1,LB_ADDSTRING,FindResult,(LPARAM)buffer);
+                   }
+ 			  else
+ 			  {
+@@ -1621,7 +1621,7 @@
+ 				   strcat(buffer,"UA");
+ 				  }
+ 				  strcat(buffer,"|");
+-				  SendMessage(BGHS[SelfIndex].hlist1,LB_ADDSTRING,FindResult,(long)buffer);
++				  SendMessage(BGHS[SelfIndex].hlist1,LB_ADDSTRING,FindResult,(LPARAM)buffer);
+ 			  }
+ 
+ 			break;
+@@ -1696,7 +1696,7 @@
+ 
+ 			  strcat(buffer,"|");
+               strcat(buffer,(char*)lParam);
+-              FindResult=SendMessage(BGHS[SelfIndex].hlist1,LB_ADDSTRING,0,(long)buffer);
++              FindResult=SendMessage(BGHS[SelfIndex].hlist1,LB_ADDSTRING,0,(LPARAM)buffer);
+               
+               if(FindResult==LB_ERR)
+                   {
+@@ -1714,7 +1714,7 @@
+                     j=SendMessage(BGHS[SelfIndex].hlist1,LB_GETCOUNT,0,0);
+                     if(j>0)
+                         {
+-                         SendMessage(BGHS[SelfIndex].hlist1,LB_GETTEXT,j-1,(long)buffer);
++                         SendMessage(BGHS[SelfIndex].hlist1,LB_GETTEXT,j-1,(LPARAM)buffer);
+                          buffer[5]=0x00;
+                          j=atoi(buffer);
+                          if(j>SendMessage(hWnd,BGM_GETROWS,0,0))
+@@ -1816,7 +1816,7 @@
+                    int j,k,c;
+                    char tbuffer[1000];
+                    //it was found, get it
+-                   SendMessage(BGHS[SelfIndex].hlist1,LB_GETTEXT,FindResult,(long)lParam);
++                   SendMessage(BGHS[SelfIndex].hlist1,LB_GETTEXT,FindResult,(LPARAM)lParam);
+                    strcpy(tbuffer,(char*)lParam);
+                    k=strlen(tbuffer);
+                    c=0;
+@@ -1951,7 +1951,7 @@
+               if(FindResult != LB_ERR)
+                   {
+                    //it was found, get it
+-                   SendMessage(BGHS[SelfIndex].hlist1,LB_GETTEXT,FindResult,(long)buffer);
++                   SendMessage(BGHS[SelfIndex].hlist1,LB_GETTEXT,FindResult,(LPARAM)buffer);
+ 				   switch (buffer[11])
+ 				   {
+ 				   case 'A':ReturnValue=1;break;
+@@ -1980,7 +1980,7 @@
+               if(FindResult != LB_ERR)
+                   {
+                    //it was found, get it
+-                   SendMessage(BGHS[SelfIndex].hlist1,LB_GETTEXT,FindResult,(long)buffer);
++                   SendMessage(BGHS[SelfIndex].hlist1,LB_GETTEXT,FindResult,(LPARAM)buffer);
+ 				   switch (buffer[10])
+ 				   {
+ 				   case 'U':ReturnValue=0;break;
+@@ -3073,7 +3073,7 @@
+                       BGHS[BG_GridIndex].htitlefont = hfonttitle;
+                       BGHS[BG_GridIndex].hcolumnheadingfont = hfontheader;
+ 					  strcpy(BGHS[BG_GridIndex].title,lpcs->lpszName);
+-                      SendMessage(hWnd,WM_SETTEXT,0,(long)lpcs->lpszName);
++                      SendMessage(hWnd,WM_SETTEXT,0,(LPARAM)lpcs->lpszName);
+ 
+ 
+                   }
+@@ -3184,7 +3184,7 @@
+      if(lbcount < 12)
+          {
+           //not worth doing binary search, do regular search
+-          FindResult = SendMessage(lbhWnd,LB_FINDSTRING,(unsigned int)-1,(long) searchtext);
++          FindResult = SendMessage(lbhWnd,LB_FINDSTRING,(unsigned int)-1,(LPARAM)searchtext);
+           ReturnValue = FindResult;
+           return ReturnValue;
+          }
+@@ -3194,7 +3194,7 @@
+      tail = lbcount - 1;
+ 
+      //is it the head?
+-     SendMessage(lbhWnd,LB_GETTEXT,head,(long)headtext);
++     SendMessage(lbhWnd,LB_GETTEXT,head,(LPARAM)headtext);
+      headtext[9] = 0x00;
+ 
+ 	 p=strcmp(searchtext,headtext);
+@@ -3214,7 +3214,7 @@
+ 	 
+ 
+      //is it the tail?
+-     SendMessage(lbhWnd,LB_GETTEXT,tail,(long)tailtext);
++     SendMessage(lbhWnd,LB_GETTEXT,tail,(LPARAM)tailtext);
+      tailtext[9] = 0x00;
+ 	 p=strcmp(searchtext,tailtext);
+      if(p==0)
+@@ -3239,7 +3239,7 @@
+          {
+                   finger = head + ((tail - head) / 2);
+ 
+-                 SendMessage(lbhWnd,LB_GETTEXT,finger,(long)tbuffer);
++                 SendMessage(lbhWnd,LB_GETTEXT,finger,(LPARAM)tbuffer);
+                  tbuffer[9] = 0x00;
+                  p=strcmp(tbuffer,searchtext);
+                  if(p==0)
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/WinControls/Grid/BabyGridWrapper.h npp/PowerEditor/src/WinControls/Grid/BabyGridWrapper.h
+--- a/PowerEditor/src/WinControls/Grid/BabyGridWrapper.h	2005-05-22 20:37:28.000000000 -0400
++++ b/PowerEditor/src/WinControls/Grid/BabyGridWrapper.h	2026-12-14 14:35:30.408279087 -0500
+@@ -51,7 +51,7 @@
+ 		_BGCELL cell;
+ 		cell.row = row;
+ 		cell.col = col;
+-		::SendMessage(_hSelf, BGM_SETCELLDATA, (UINT)&cell, (long)text);
++		::SendMessage(_hSelf, BGM_SETCELLDATA, (WPARAM)&cell, (LPARAM)text);
+ 	};
+ 
+ 	void makeColAutoWidth(bool autoWidth = true) {
+@@ -66,7 +66,7 @@
+ 		_BGCELL cell;
+ 		cell.row = row;
+ 		cell.col = col;
+-		::SendMessage(_hSelf, BGM_DELETECELL, (UINT)&cell, 0);
++		::SendMessage(_hSelf, BGM_DELETECELL, (WPARAM)&cell, 0);
+ 	};
+ 	void setColWidth(unsigned int col, unsigned int width) {
+ 		::SendMessage(_hSelf, BGM_SETCOLWIDTH, col, width);
+@@ -78,7 +78,7 @@
+ 	static bool _isRegistered;
+ 
+     static LRESULT CALLBACK staticWinProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam) {
+-        return (((BabyGridWrapper *)(::GetWindowLong(hwnd, GWL_USERDATA)))->runProc(Message, wParam, lParam));
++        return (((BabyGridWrapper *)(::GetWindowLongPtr(hwnd, GWLP_USERDATA)))->runProc(Message, wParam, lParam));
+     };
+ 	LRESULT runProc(UINT Message, WPARAM wParam, LPARAM lParam);
+ };
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/WinControls/OpenSaveFileDialog/FileDialog.cpp npp/PowerEditor/src/WinControls/OpenSaveFileDialog/FileDialog.cpp
+--- a/PowerEditor/src/WinControls/OpenSaveFileDialog/FileDialog.cpp	2005-10-07 22:19:22.000000000 -0400
++++ b/PowerEditor/src/WinControls/OpenSaveFileDialog/FileDialog.cpp	2026-12-14 14:34:42.363340137 -0500
+@@ -175,14 +175,14 @@
+     {
+         case WM_INITDIALOG :
+         {
+-			::SetWindowLong(hWnd, GWL_USERDATA, (long)staticThis);
++			::SetWindowLongPtr(hWnd, GWLP_USERDATA, (long)staticThis);
+             //pStaticDlg->run_dlgProc(message, wParam, lParam);
+ 			return TRUE;
+ 		}
+ 
+ 		default :
+ 		{
+-			FileDialog *pFileDialog = reinterpret_cast<FileDialog *>(::GetWindowLong(hWnd, GWL_USERDATA));
++			FileDialog *pFileDialog = reinterpret_cast<FileDialog *>(::GetWindowLongPtr(hWnd, GWLP_USERDATA));
+ 			if (!pFileDialog)
+ 				return FALSE;
+ 			return pFileDialog->run(hWnd, uMsg, wParam, lParam);
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/WinControls/shortcut/shortcut.cpp npp/PowerEditor/src/WinControls/shortcut/shortcut.cpp
+--- a/PowerEditor/src/WinControls/shortcut/shortcut.cpp	2005-11-01 18:17:16.000000000 -0500
++++ b/PowerEditor/src/WinControls/shortcut/shortcut.cpp	2026-12-14 14:35:52.927346840 -0500
+@@ -293,7 +293,7 @@
+ 	return isCmdScModified;
+ }
+ 
+-recordedMacroStep::recordedMacroStep(int iMessage, long wParam, long lParam)
++recordedMacroStep::recordedMacroStep(int iMessage, WPARAM wParam, LPARAM lParam)
+ 	: message(iMessage), wParameter(wParam), lParameter(lParam), MacroType(mtUseLParameter)
+ { 
+ 	if (lParameter) {
+@@ -341,9 +341,9 @@
+ 	*/
+ 	else
+ 	{
+-		long lParam = lParameter;
++		LPARAM lParam = lParameter;
+ 		if (MacroType == mtUseSParameter)
+-			lParam = reinterpret_cast<long>(sParameter.c_str());
++			lParam = reinterpret_cast<LPARAM>(sParameter.c_str());
+ 		pEditView->execute(message, wParameter, lParam);
+ 	}
+ }
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/WinControls/shortcut/shortcut.h npp/PowerEditor/src/WinControls/shortcut/shortcut.h
+--- a/PowerEditor/src/WinControls/shortcut/shortcut.h	2005-11-01 18:17:16.000000000 -0500
++++ b/PowerEditor/src/WinControls/shortcut/shortcut.h	2026-12-14 14:35:52.925435741 -0500
+@@ -103,12 +103,12 @@
+ 	enum MacroTypeIndex {mtUseLParameter, mtUseSParameter, mtMenuCommand, /*mtFunc*/};
+ 	
+ 	int message;
+-	long wParameter;
+-	long lParameter;
++	WPARAM wParameter;
++	LPARAM lParameter;
+ 	string sParameter;
+ 	MacroTypeIndex MacroType;
+ 	
+-	recordedMacroStep(int iMessage, long wParam, long lParam);
++	recordedMacroStep(int iMessage, WPARAM wParam, LPARAM lParam);
+ 	recordedMacroStep(int iCommandID) : message(0), wParameter(iCommandID), lParameter(0), MacroType(mtMenuCommand) {};
+ 
+ 	recordedMacroStep(int type, int iMessage, long wParam, long lParam, const char *sParam)
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/WinControls/SplitterContainer/SplitterContainer.cpp npp/PowerEditor/src/WinControls/SplitterContainer/SplitterContainer.cpp
+--- a/PowerEditor/src/WinControls/SplitterContainer/SplitterContainer.cpp	2005-05-05 20:27:08.000000000 -0400
++++ b/PowerEditor/src/WinControls/SplitterContainer/SplitterContainer.cpp	2026-12-14 14:34:42.365613466 -0500
+@@ -114,11 +114,11 @@
+ 		case WM_NCCREATE :
+ 			pSplitterContainer = (SplitterContainer *)(((LPCREATESTRUCT)lParam)->lpCreateParams);
+ 			pSplitterContainer->_hSelf = hwnd;
+-			::SetWindowLong(hwnd, GWL_USERDATA, reinterpret_cast<LONG>(pSplitterContainer));
++			::SetWindowLongPtr(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(pSplitterContainer));
+ 			return TRUE;
+ 
+ 		default :
+-			pSplitterContainer = (SplitterContainer *)::GetWindowLong(hwnd, GWL_USERDATA);
++			pSplitterContainer = (SplitterContainer *)::GetWindowLongPtr(hwnd, GWLP_USERDATA);
+ 			if (!pSplitterContainer)
+ 				return ::DefWindowProc(hwnd, message, wParam, lParam);
+ 			return pSplitterContainer->runProc(message, wParam, lParam);
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/WinControls/SplitterContainer/Splitter.cpp npp/PowerEditor/src/WinControls/SplitterContainer/Splitter.cpp
+--- a/PowerEditor/src/WinControls/SplitterContainer/Splitter.cpp	2005-05-13 15:12:34.000000000 -0400
++++ b/PowerEditor/src/WinControls/SplitterContainer/Splitter.cpp	2026-12-14 14:35:52.930561436 -0500
+@@ -238,12 +238,12 @@
+ 		{
+ 			Splitter * pSplitter = (Splitter *)((LPCREATESTRUCT)lParam)->lpCreateParams;
+ 			pSplitter->_hSelf = hWnd;
+-			::SetWindowLong(hWnd, GWL_USERDATA, (long)pSplitter);
++			::SetWindowLongPtr(hWnd, GWLP_USERDATA, (LONG_PTR)pSplitter);
+ 			return TRUE;
+ 		}
+ 		default:
+ 		{
+-			Splitter * pSplitter = (Splitter *)::GetWindowLong(hWnd, GWL_USERDATA);
++			Splitter * pSplitter = (Splitter *)::GetWindowLongPtr(hWnd, GWLP_USERDATA);
+ 			if (!pSplitter)
+ 				return ::DefWindowProc(hWnd, uMsg, wParam, lParam);
+ 
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/WinControls/StaticDialog/StaticDialog.cpp npp/PowerEditor/src/WinControls/StaticDialog/StaticDialog.cpp
+--- a/PowerEditor/src/WinControls/StaticDialog/StaticDialog.cpp	2005-06-26 02:59:32.000000000 -0400
++++ b/PowerEditor/src/WinControls/StaticDialog/StaticDialog.cpp	2026-12-14 14:34:42.366028823 -0500
+@@ -96,7 +96,7 @@
+ 		{
+ 			StaticDialog *pStaticDlg = (StaticDialog *)(lParam);
+ 			pStaticDlg->_hSelf = hwnd;
+-			::SetWindowLong(hwnd, GWL_USERDATA, (long)lParam);
++			::SetWindowLongPtr(hwnd, GWLP_USERDATA, (long)lParam);
+ 			::GetWindowRect(hwnd, &(pStaticDlg->_rc));
+             pStaticDlg->run_dlgProc(message, wParam, lParam);
+ 			
+@@ -105,7 +105,7 @@
+ 
+ 		default :
+ 		{
+-			StaticDialog *pStaticDlg = reinterpret_cast<StaticDialog *>(::GetWindowLong(hwnd, GWL_USERDATA));
++			StaticDialog *pStaticDlg = reinterpret_cast<StaticDialog *>(::GetWindowLongPtr(hwnd, GWLP_USERDATA));
+ 			if (!pStaticDlg)
+ 				return FALSE;
+ 			return pStaticDlg->run_dlgProc(message, wParam, lParam);
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/WinControls/TabBar/TabBar.cpp npp/PowerEditor/src/WinControls/TabBar/TabBar.cpp
+--- a/PowerEditor/src/WinControls/TabBar/TabBar.cpp	2005-07-28 23:47:30.000000000 -0400
++++ b/PowerEditor/src/WinControls/TabBar/TabBar.cpp	2026-12-14 14:35:52.932182998 -0500
+@@ -96,8 +96,8 @@
+ 		}
+ 		_nbCtrl++;
+ /*
+-        ::SetWindowLong(_hSelf, GWL_USERDATA, reinterpret_cast<LONG>(this));
+-	    _tabBarDefaultProc = reinterpret_cast<WNDPROC>(::SetWindowLong(_hSelf, GWL_WNDPROC, reinterpret_cast<LONG>(TabBarPlus_Proc)));	 
++        ::SetWindowLongPtr(_hSelf, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));
++	    _tabBarDefaultProc = reinterpret_cast<WNDPROC>(::SetWindowLongPtr(_hSelf, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(TabBarPlus_Proc)));	 
+ */
+     }
+ 
+@@ -214,8 +214,8 @@
+ 		}
+ 		_nbCtrl++;
+ 
+-        ::SetWindowLong(_hSelf, GWL_USERDATA, reinterpret_cast<LONG>(this));
+-	    _tabBarDefaultProc = reinterpret_cast<WNDPROC>(::SetWindowLong(_hSelf, GWL_WNDPROC, reinterpret_cast<LONG>(TabBarPlus_Proc)));	 
++        ::SetWindowLongPtr(_hSelf, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));
++	    _tabBarDefaultProc = reinterpret_cast<WNDPROC>(::SetWindowLongPtr(_hSelf, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(TabBarPlus_Proc)));	 
+ 
+     }
+ 
+@@ -295,7 +295,7 @@
+ 				NMHDR nmhdr;
+ 				nmhdr.hwndFrom = _hSelf;
+ 				nmhdr.code = _isDraggingInside?TCN_TABDROPPED:TCN_TABDROPPEDOUTSIDE;
+-	            nmhdr.idFrom = reinterpret_cast<unsigned int>(this);
++	            nmhdr.idFrom = reinterpret_cast<UINT_PTR>(this);
+ 
+ 				::SendMessage(_hParent, WM_NOTIFY, 0, reinterpret_cast<LPARAM>(&nmhdr));
+ 				return TRUE;				
+@@ -333,7 +333,7 @@
+ 			NMHDR nmhdr;
+ 			nmhdr.hwndFrom = _hSelf;
+ 			nmhdr.code = TCN_TABDELETE;
+-			nmhdr.idFrom = reinterpret_cast<unsigned int>(this);
++			nmhdr.idFrom = reinterpret_cast<UINT_PTR>(this);
+ 
+ 			::SendMessage(_hParent, WM_NOTIFY, 0, reinterpret_cast<LPARAM>(&nmhdr));
+ 		}
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/PowerEditor/src/WinControls/TabBar/TabBar.h npp/PowerEditor/src/WinControls/TabBar/TabBar.h
+--- a/PowerEditor/src/WinControls/TabBar/TabBar.h	2005-07-28 23:47:20.000000000 -0400
++++ b/PowerEditor/src/WinControls/TabBar/TabBar.h	2026-12-14 14:34:42.363621498 -0500
+@@ -173,7 +173,7 @@
+ 	LRESULT runProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam);
+ 
+ 	static LRESULT CALLBACK TabBarPlus_Proc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam) {
+-		return (((TabBarPlus *)(::GetWindowLong(hwnd, GWL_USERDATA)))->runProc(hwnd, Message, wParam, lParam));
++		return (((TabBarPlus *)(::GetWindowLongPtr(hwnd, GWLP_USERDATA)))->runProc(hwnd, Message, wParam, lParam));
+ 	};
+ 	void exchangeItemData(POINT point);
+ 
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/scintilla/include/Scintilla.h npp/scintilla/include/Scintilla.h
+--- a/scintilla/include/Scintilla.h	2005-07-18 11:00:58.000000000 -0400
++++ b/scintilla/include/Scintilla.h	2026-12-14 14:36:40.969218192 -0500
+@@ -717,7 +717,7 @@
+ 	// but most clients of Scintilla.h do not have this type visible.
+ 	//WindowID hwndFrom;
+ 	void *hwndFrom;
+-	unsigned int idFrom;
++	uptr_t idFrom;	// pointer-sized, as in NMHDR (64-bit Windows)
+ 	unsigned int code;
+ };
+ 
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/scintilla/src/Editor.cxx npp/scintilla/src/Editor.cxx
+--- a/scintilla/src/Editor.cxx	2026-12-14 14:37:13.459916211 -0500
++++ b/scintilla/src/Editor.cxx	2026-12-14 14:33:48.458963736 -0500
+@@ -3778,7 +3778,7 @@
+ 	/* Do nothing */
+ }
+ 
+-void Editor::NotifyMacroRecord(unsigned int iMessage, unsigned long wParam, long lParam) {
++void Editor::NotifyMacroRecord(unsigned int iMessage, uptr_t wParam, sptr_t lParam) {
+ 
+ 	// Enumerates all macroable messages
+ 	switch (iMessage) {
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/scintilla/win32/PlatWin.cxx npp/scintilla/win32/PlatWin.cxx
+--- a/scintilla/win32/PlatWin.cxx	2005-08-23 11:07:08.000000000 -0400
++++ b/scintilla/win32/PlatWin.cxx	2026-12-14 14:34:02.181598742 -0500
+@@ -14,6 +14,16 @@
+ 
+ #define _WIN32_WINNT  0x0400
+ #include <windows.h>
++
++// The pointer-sized window words of 64-bit Windows (XP on ARM64); the SDK of NT 4.0 has only the 32-bit ones,
++// which are the same thing there.
++#ifndef GWLP_USERDATA
++#define GWLP_USERDATA GWL_USERDATA
++#define GWLP_WNDPROC GWL_WNDPROC
++#define GetWindowLongPtr GetWindowLong
++#define SetWindowLongPtr SetWindowLong
++#define LONG_PTR LONG
++#endif
+ #include <commctrl.h>
+ #include <richedit.h>
+ #include <windowsx.h>
+@@ -1015,7 +1025,7 @@
+ 	void CentreItem(int);
+ 	void Paint(HDC);
+ 	void Erase(HDC);
+-	static long PASCAL ControlWndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam);
++	static LRESULT PASCAL ControlWndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam);
+ 
+ 	static const Point ItemInset;	// Padding around whole item
+ 	static const Point TextInset;	// Padding around text
+@@ -1055,8 +1065,8 @@
+ 	}
+ 	virtual void SetList(const char *list, char separator, char typesep);
+ 	void Draw(DRAWITEMSTRUCT *pDrawItem);
+-	long WndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam);
+-	static long PASCAL StaticWndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam);
++	LRESULT WndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam);
++	static LRESULT PASCAL StaticWndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam);
+ };
+ 
+ const Point ListBoxX::ItemInset(0, 0);
+@@ -1560,7 +1570,7 @@
+ 	::DeleteObject(hBitmap);
+ }
+ 
+-long PASCAL ListBoxX::ControlWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
++LRESULT PASCAL ListBoxX::ControlWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
+ 	switch (uMsg) {
+ 	case WM_ERASEBKGND:
+ 		return TRUE;
+@@ -1602,7 +1612,7 @@
+ 		return 0;
+ 	}
+ 
+-	WNDPROC prevWndProc = reinterpret_cast<WNDPROC>(GetWindowLong(hWnd, GWL_USERDATA));
++	WNDPROC prevWndProc = reinterpret_cast<WNDPROC>(::GetWindowLongPtr(hWnd, GWLP_USERDATA));
+ 	if (prevWndProc) {
+ 		return ::CallWindowProc(prevWndProc, hWnd, uMsg, wParam, lParam);
+ 	} else {
+@@ -1610,7 +1620,7 @@
+ 	}
+ }
+ 
+-long ListBoxX::WndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam) {
++LRESULT ListBoxX::WndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam) {
+ 	switch (iMessage) {
+ 	case WM_CREATE: {
+ 			HINSTANCE hinstanceParent = GetWindowInstance(reinterpret_cast<HWND>(parent->GetID()));
+@@ -1624,8 +1634,8 @@
+ 				reinterpret_cast<HMENU>(ctrlID),
+ 				hinstanceParent,
+ 				0);
+-			WNDPROC prevWndProc = reinterpret_cast<WNDPROC>(::SetWindowLong(lb, GWL_WNDPROC, reinterpret_cast<LONG>(ControlWndProc)));
+-			::SetWindowLong(lb, GWL_USERDATA, reinterpret_cast<LONG>(prevWndProc));
++			WNDPROC prevWndProc = reinterpret_cast<WNDPROC>(::SetWindowLongPtr(lb, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(ControlWndProc)));
++			::SetWindowLongPtr(lb, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(prevWndProc));
+ 		}
+ 		break;
+ 
+@@ -1664,7 +1674,7 @@
+ 
+ 	case WM_DESTROY:
+ 		lb = 0;
+-		::SetWindowLong(hWnd, 0, 0);
++		::SetWindowLongPtr(hWnd, 0, 0);
+ 		return ::DefWindowProc(hWnd, iMessage, wParam, lParam);
+ 
+ 	case WM_ERASEBKGND:
+@@ -1715,7 +1725,7 @@
+ 	return 0;
+ }
+ 
+-long PASCAL ListBoxX::StaticWndProc(
++LRESULT PASCAL ListBoxX::StaticWndProc(
+     HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam) {
+ 	if (iMessage == WM_CREATE) {
+ 		CREATESTRUCT *pCreate = reinterpret_cast<CREATESTRUCT *>(lParam);
+diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/scintilla/win32/ScintillaWin.cxx npp/scintilla/win32/ScintillaWin.cxx
+--- a/scintilla/win32/ScintillaWin.cxx	2026-12-14 14:37:13.461083420 -0500
++++ b/scintilla/win32/ScintillaWin.cxx	2026-12-14 14:34:02.183316156 -0500
+@@ -14,6 +14,16 @@
+ 
+ #define _WIN32_WINNT  0x0400
+ #include <windows.h>
++
++// The pointer-sized window words of 64-bit Windows (XP on ARM64); the SDK of NT 4.0 has only the 32-bit ones,
++// which are the same thing there.
++#ifndef GWLP_USERDATA
++#define GWLP_USERDATA GWL_USERDATA
++#define GWLP_WNDPROC GWL_WNDPROC
++#define GetWindowLongPtr GetWindowLong
++#define SetWindowLongPtr SetWindowLong
++#define LONG_PTR LONG
++#endif
+ #include <commctrl.h>
+ #include <richedit.h>
+ #include <windowsx.h>
+@@ -2227,7 +2237,7 @@
+ 		}
+ 	} else {
+ 		if (iMessage == WM_NCDESTROY) {
+-			::SetWindowLong(hWnd, 0, 0);
++			::SetWindowLongPtr(hWnd, 0, 0);
+ 			return ::DefWindowProc(hWnd, iMessage, wParam, lParam);
+ 		} else if (iMessage == WM_PAINT) {
+ 			PAINTSTRUCT ps;
+@@ -2297,7 +2307,7 @@
+ 		if (iMessage == WM_NCDESTROY) {
+ 			sci->Finalise();
+ 			delete sci;
+-			::SetWindowLong(hWnd, 0, 0);
++			::SetWindowLongPtr(hWnd, 0, 0);
+ 			return ::DefWindowProc(hWnd, iMessage, wParam, lParam);
+ 		} else {
+ 			return sci->WndProc(iMessage, wParam, lParam);

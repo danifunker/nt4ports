@@ -66,3 +66,13 @@ That makes `no\notepad++.exe` and `so\SciLexer.dll`. Keep the headers last on th
 their `propset.h` would otherwise replace Scintilla's `PropSet.h`.
 
 Start with `pint/config.xml`, as the PowerPC build was only tested with it.
+
+## ARM64 (Windows XP on ARM64, PiXPSP1)
+
+`arm64/build.sh /path/to/npp.3.3.src` builds with PiXPSP1's `tools/apps64` kit, after both
+`patches/npp33-nt4.diff` and `patches/npp33-arm64.diff`. The second is the 64-bit work: window
+procedures that return `LRESULT`, every window word that holds a pointer through
+`SetWindowLongPtr`/`GWLP_*` (`npp_nt4compat.h` maps them back for the NT 4.0 SDKs), BabyGrid's
+`SendMessage` pointers as `WPARAM`/`LPARAM`, the macro steps' parameters, the string dialog's result, the
+tab bar's `idFrom`, and Scintilla's `NotifyHeader.idFrom` pointer-sized, as `NMHDR` has it. compat's
+`BaseTsd.h` (NT 4.0's, 32-bit) is left out of that build. Built, not run.
