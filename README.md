@@ -18,6 +18,10 @@ project's own licence. Most hold patches and new files, not a copy of the upstre
 | [ScummVM 1.2.1](scummvm-1.2/) | Built, tested on the MiSTer core | — | — | — | — |
 | [ScummVM 2.9.1](scummvm-2.9/) | — | Built, tested in QEMU | — | — | Built |
 
+[PiBGInfo](pibginfo/) is not a port: a small program of the
+[PiXPSP1](https://github.com/danifunker/PiXPSP1) port (Windows XP on the Raspberry Pi) that writes what the
+machine is on the desktop wallpaper; one C file for any NT, built there for 32-bit ARM and ARM64.
+
 Every app but ScummVM 1.2.1 and 2.9.1 builds for Alpha, MIPS and PowerPC on Linux with
 [tenox7/ntsdk](https://github.com/tenox7/ntsdk), with no NT machine: `7zip/ntsdk`,
 `notepad++/ntsdk`, `unixbench/portable/build-ntsdk.sh`, `filezilla/nt4/build.sh`,
