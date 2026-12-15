@@ -716,3 +716,56 @@ diff -ruN --text -x obj -x bin -x compat -x .git -x '*.txt' -x '*.res' npp-base/
  			return ::DefWindowProc(hWnd, iMessage, wParam, lParam);
  		} else {
  			return sci->WndProc(iMessage, wParam, lParam);
+--- a/PowerEditor/src/ScitillaComponent/ScintillaEditView.h
++++ b/PowerEditor/src/ScitillaComponent/ScintillaEditView.h
+@@ -34,7 +34,7 @@
+ #define NB_WORD_LIST 4
+ #define WORD_LIST_LEN 256
+ 
+-typedef int (* SCINTILLA_FUNC) (void*, int, int, int);
++typedef LRESULT (* SCINTILLA_FUNC) (void*, unsigned int, WPARAM, LPARAM);
+ typedef void * SCINTILLA_PTR;
+ typedef std::vector<Buffer> buf_vec_t;
+ 
+@@ -108,7 +108,7 @@
+ 	virtual void init(HINSTANCE hInst, HWND hPere);
+ 
+ 	LRESULT execute(UINT Msg, WPARAM wParam=0, LPARAM lParam=0) const {
+-		return _pScintillaFunc(_pScintillaPtr, static_cast<int>(Msg), static_cast<int>(wParam), static_cast<int>(lParam));
++		return _pScintillaFunc(_pScintillaPtr, Msg, wParam, lParam);
+ 	};
+ 	
+ 	void defineDocType(LangType typeDoc);
+--- a/PowerEditor/src/WinControls/StaticDialog/StaticDialog.cpp
++++ b/PowerEditor/src/WinControls/StaticDialog/StaticDialog.cpp
+@@ -96,7 +96,7 @@
+ 		{
+ 			StaticDialog *pStaticDlg = (StaticDialog *)(lParam);
+ 			pStaticDlg->_hSelf = hwnd;
+-			::SetWindowLongPtr(hwnd, GWLP_USERDATA, (long)lParam);
++			::SetWindowLongPtr(hwnd, GWLP_USERDATA, (LONG_PTR)lParam);
+ 			::GetWindowRect(hwnd, &(pStaticDlg->_rc));
+             pStaticDlg->run_dlgProc(message, wParam, lParam);
+ 			
+--- a/PowerEditor/src/WinControls/ColourPicker/ColourPopup.cpp
++++ b/PowerEditor/src/WinControls/ColourPicker/ColourPopup.cpp
+@@ -62,7 +62,7 @@
+ 		{
+ 			ColourPopup *pColourPopup = (ColourPopup *)(lParam);
+ 			pColourPopup->_hSelf = hwnd;
+-			::SetWindowLongPtr(hwnd, GWLP_USERDATA, (long)lParam);
++			::SetWindowLongPtr(hwnd, GWLP_USERDATA, (LONG_PTR)lParam);
+ 			pColourPopup->run_dlgProc(message, wParam, lParam);
+ 			return TRUE;
+ 		}
+--- a/PowerEditor/src/WinControls/OpenSaveFileDialog/FileDialog.cpp
++++ b/PowerEditor/src/WinControls/OpenSaveFileDialog/FileDialog.cpp
+@@ -175,7 +175,7 @@
+     {
+         case WM_INITDIALOG :
+         {
+-			::SetWindowLongPtr(hWnd, GWLP_USERDATA, (long)staticThis);
++			::SetWindowLongPtr(hWnd, GWLP_USERDATA, (LONG_PTR)staticThis);
+             //pStaticDlg->run_dlgProc(message, wParam, lParam);
+ 			return TRUE;
+ 		}
