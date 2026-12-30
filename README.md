@@ -11,7 +11,7 @@ project's own licence. Most hold patches and new files, not a copy of the upstre
 |---|---|---|---|---|---|
 | [7-Zip 9.20](7zip/) | Built and tested | Built, tested in QEMU | Built | Built and tested | Built |
 | [Notepad++ 3.3](notepad++/) | Built and tested | Built, tested in QEMU | Built | Built and tested | Built |
-| [UnixBench](unixbench/) | Built | Built, tested in QEMU | Built | Built | Built (byte-unixbench) |
+| [UnixBench](unixbench/) | Built, tested on the MiSTer core | Built, tested in QEMU | Built | Built, tested on the MiSTer core | Built (byte-unixbench) |
 | [FileZilla 2.2.32](filezilla/) | Built | Built, tested in QEMU | Built | Built, tested in QEMU | Built |
 | [Neko Project II (np2_gdi)](np2_gdi/) | Built | Built, tested in QEMU | Built | Built, tested in QEMU | Built |
 | [ScummVM 0.6.1](scummvm/) | Built | Built, tested in QEMU | Built | Built, tested in QEMU | — |
